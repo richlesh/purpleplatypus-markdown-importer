@@ -1,0 +1,445 @@
+# Copyright (C) 2026 Glowing Cat Software
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-14T21:25:05+00:00\n"
+"Project-Id-Version: PurplePlatypus Markdown Importer 0.1.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/purpleplatypus-markdown-importer\n"
+"X-Domain: purpleplatypus-markdown-importer\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: purpleplatypus-markdown-importer.php:3
+msgid "PurplePlatypus Markdown Importer"
+msgstr ""
+
+#. Description of the plugin
+#: purpleplatypus-markdown-importer.php:4
+msgid "Import PurplePlatypus-flavored Markdown files into posts. The Markdown is stored as written, converted to HTML on save, and served from the stored HTML."
+msgstr ""
+
+#. Author of the plugin
+#: purpleplatypus-markdown-importer.php:8
+msgid "Glowing Cat Software"
+msgstr ""
+
+#: purpleplatypus-markdown-importer.php:30
+msgid "PurplePlatypus Markdown Importer requires WordPress 7.2 and PHP 8.3 or newer."
+msgstr ""
+
+#: src/Frontend.php:53
+msgid "Zoom in"
+msgstr ""
+
+#: src/Frontend.php:54
+msgid "Zoom out"
+msgstr ""
+
+#: src/Frontend.php:55
+msgid "Fit to window"
+msgstr ""
+
+#: src/Frontend.php:56
+#: src-js/ImportModal.js:586
+msgid "Close"
+msgstr ""
+
+#: src/Frontend.php:57
+msgid "Enlarged image"
+msgstr ""
+
+#: src/ImageImporter.php:142
+msgid "The image path is empty."
+msgstr ""
+
+#: src/ImageImporter.php:145
+msgid "The image is missing or larger than the limit."
+msgstr ""
+
+#: src/ImageImporter.php:221
+msgid "This image URL cannot be downloaded."
+msgstr ""
+
+#: src/ImageImporter.php:236
+msgid "The image could not be downloaded."
+msgstr ""
+
+#: src/ImageImporter.php:250
+msgid "Only PNG, JPG and SVG images can be imported."
+msgstr ""
+
+#: src/ImageImporter.php:274
+msgid "The SVG could not be read safely."
+msgstr ""
+
+#: src/Rest.php:108
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: src/Rest.php:183
+msgid "No file was uploaded."
+msgstr ""
+
+#: src/Storage.php:58
+msgid "You are not allowed to import Markdown."
+msgstr ""
+
+#: src/Storage.php:144
+msgid "This post has no imported Markdown."
+msgstr ""
+
+#. translators: %s: size limit, e.g. "5 MB".
+#: src/Storage.php:192
+#, php-format
+msgid "The Markdown is larger than the limit of %s."
+msgstr ""
+
+#: src/Storage.php:199
+msgid "The Markdown is not valid UTF-8."
+msgstr ""
+
+#: src-js/block.js:30
+#: src-js/EditModal.js:149
+msgid "Edit Markdown"
+msgstr ""
+
+#: src-js/block.js:36
+msgid "Re-import"
+msgstr ""
+
+#: src-js/block.js:47
+msgid "Markdown preview"
+msgstr ""
+
+#: src-js/block.js:62
+#: src-js/index.js:45
+#: src-js/index.js:49
+#: src-js/Sidebar.js:75
+msgid "Markdown"
+msgstr ""
+
+#: src-js/block.js:63
+msgid "Content generated from imported Markdown. Edit the Markdown to change it."
+msgstr ""
+
+#: src-js/components.js:9
+msgid "The Markdown has no images."
+msgstr ""
+
+#: src-js/components.js:21
+msgid "Image path"
+msgstr ""
+
+#: src-js/components.js:27
+msgid "What happens"
+msgstr ""
+
+#: src-js/EditModal.js:88
+msgid "None of those files match an image in the Markdown."
+msgstr ""
+
+#. translators: %d: number of images
+#: src-js/EditModal.js:106
+#, js-format
+msgid "%d images could not be imported."
+msgstr ""
+
+#: src-js/EditModal.js:167
+msgid "Markdown source"
+msgstr ""
+
+#: src-js/EditModal.js:178
+#: src-js/ImportModal.js:477
+#: src-js/ImportModal.js:597
+#: src-js/ImportModal.js:608
+#: src-js/PreviewModal.js:29
+#: src-js/PreviewModal.js:44
+#: src-js/Sidebar.js:169
+msgid "Preview"
+msgstr ""
+
+#. translators: %d: number of images
+#: src-js/EditModal.js:191
+#, js-format
+msgid "%d image is not in the Media Library."
+msgid_plural "%d images are not in the Media Library."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/EditModal.js:211
+#: src-js/ImportModal.js:455
+msgid "Add image files…"
+msgstr ""
+
+#: src-js/EditModal.js:223
+#: src-js/ImportModal.js:484
+msgid "Cancel"
+msgstr ""
+
+#: src-js/EditModal.js:230
+msgid "Apply to post"
+msgstr ""
+
+#: src-js/EditModal.js:238
+msgid "Discard changes?"
+msgstr ""
+
+#: src-js/EditModal.js:246
+msgid "Your changes to the Markdown have not been applied to the post."
+msgstr ""
+
+#: src-js/EditModal.js:257
+msgid "Keep editing"
+msgstr ""
+
+#: src-js/EditModal.js:267
+msgid "Discard changes"
+msgstr ""
+
+#. translators: %s: file name
+#: src-js/files.js:40
+#, js-format
+msgid "%s is not valid UTF-8 text and was skipped."
+msgstr ""
+
+#: src-js/files.js:79
+msgid "The archive is too large."
+msgstr ""
+
+#. translators: 1: file name, 2: error message
+#: src-js/files.js:91
+#, js-format
+msgid "%1$s could not be opened: %2$s"
+msgstr ""
+
+#: src-js/ImportModal.js:23
+msgid "Title"
+msgstr ""
+
+#: src-js/ImportModal.js:24
+msgid "Slug"
+msgstr ""
+
+#: src-js/ImportModal.js:25
+msgid "Excerpt"
+msgstr ""
+
+#: src-js/ImportModal.js:26
+msgid "Date"
+msgstr ""
+
+#: src-js/ImportModal.js:27
+msgid "Tags"
+msgstr ""
+
+#: src-js/ImportModal.js:28
+msgid "Categories"
+msgstr ""
+
+#: src-js/ImportModal.js:163
+msgid "No Markdown file was found in the selection."
+msgstr ""
+
+#: src-js/ImportModal.js:233
+msgid "Generating the page…"
+msgstr ""
+
+#: src-js/ImportModal.js:263
+msgid "Re-import Markdown"
+msgstr ""
+
+#: src-js/ImportModal.js:267
+msgid "Import Markdown"
+msgstr ""
+
+#: src-js/ImportModal.js:286
+msgid "Choose a Markdown file. To upload its images as well, choose the folder that contains them, or a ZIP file or TextPack."
+msgstr ""
+
+#: src-js/ImportModal.js:304
+msgid "Choose files…"
+msgstr ""
+
+#: src-js/ImportModal.js:316
+msgid "Choose folder…"
+msgstr ""
+
+#: src-js/ImportModal.js:325
+msgid "This post already has content. Importing replaces it."
+msgstr ""
+
+#: src-js/ImportModal.js:333
+msgid "The imported Markdown for this post will be replaced. The previous version stays in the post revisions once you save."
+msgstr ""
+
+#: src-js/ImportModal.js:346
+msgid "Markdown file"
+msgstr ""
+
+#: src-js/ImportModal.js:376
+msgid "Leave out the first heading when it repeats the post title"
+msgstr ""
+
+#: src-js/ImportModal.js:380
+msgid "Most themes show the title above the page. Only a level-1 heading at the very start that has the same text as the title is left out. The Markdown itself is not changed."
+msgstr ""
+
+#: src-js/ImportModal.js:390
+msgid "Front matter"
+msgstr ""
+
+#: src-js/ImportModal.js:396
+msgid "Choose which values to copy into the post."
+msgstr ""
+
+#: src-js/ImportModal.js:413
+msgid "This replaces the current value."
+msgstr ""
+
+#: src-js/ImportModal.js:426
+msgid "Images"
+msgstr ""
+
+#. translators: %d: number of images
+#: src-js/ImportModal.js:433
+#, js-format
+msgid "%d image was not found among the files you chose. It stays as written in the Markdown."
+msgid_plural "%d images were not found among the files you chose. They stay as written in the Markdown."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/ImportModal.js:463
+msgid "Download images linked from other websites"
+msgstr ""
+
+#: src-js/ImportModal.js:495
+msgid "Replace and import"
+msgstr ""
+
+#: src-js/ImportModal.js:499
+msgid "Import"
+msgstr ""
+
+#: src-js/ImportModal.js:513
+msgid "Working…"
+msgstr ""
+
+#: src-js/ImportModal.js:524
+msgid "The Markdown is in the editor. Review the post, then save it to keep the import."
+msgstr ""
+
+#. translators: 1: uploaded count, 2: reused count
+#: src-js/ImportModal.js:532
+#, js-format
+msgid "Images: %1$d uploaded, %2$d already in the Media Library."
+msgstr ""
+
+#: src-js/ImportModal.js:543
+msgid "These images could not be imported:"
+msgstr ""
+
+#: src-js/ImportModal.js:560
+msgid "These images were not found:"
+msgstr ""
+
+#: src-js/index.js:59
+msgid "Markdown Import…"
+msgstr ""
+
+#: src-js/Sidebar.js:57
+msgid "Your role cannot upload files, so it cannot import Markdown."
+msgstr ""
+
+#. translators: %s: date and time
+#: src-js/Sidebar.js:85
+#, js-format
+msgid "Imported %s"
+msgstr ""
+
+#. translators: %d: number of images
+#: src-js/Sidebar.js:101
+#, js-format
+msgid "%d image in the Media Library"
+msgid_plural "%d images in the Media Library"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/Sidebar.js:113
+msgid "Unsaved changes. The page is generated from the Markdown when you save."
+msgstr ""
+
+#: src-js/Sidebar.js:121
+msgid "This page was generated by an older version of the plugin. Saving the post regenerates it."
+msgstr ""
+
+#: src-js/Sidebar.js:128
+msgid "Leave out a first heading that repeats the title"
+msgstr ""
+
+#: src-js/Sidebar.js:132
+msgid "Applies to a level-1 heading at the very start with the same text as the post title."
+msgstr ""
+
+#: src-js/Sidebar.js:151
+msgid "Edit Markdown…"
+msgstr ""
+
+#: src-js/Sidebar.js:160
+msgid "Re-import…"
+msgstr ""
+
+#: src-js/Sidebar.js:180
+msgid "Download .md"
+msgstr ""
+
+#: src-js/Sidebar.js:190
+msgid "Import a Markdown file into this post. The Markdown is kept as it is and can be edited or replaced later."
+msgstr ""
+
+#: src-js/Sidebar.js:199
+msgid "Import Markdown…"
+msgstr ""
+
+#: src-js/sync.js:38
+msgid "Will be uploaded"
+msgstr ""
+
+#: src-js/sync.js:40
+msgid "Will be downloaded"
+msgstr ""
+
+#: src-js/sync.js:45
+msgid "Already in the Media Library"
+msgstr ""
+
+#: src-js/sync.js:50
+msgid "Left as it is"
+msgstr ""
+
+#: src-js/sync.js:52
+msgid "File not found"
+msgstr ""
+
+#. translators: 1: number, 2: total, 3: image path
+#: src-js/sync.js:80
+#, js-format
+msgid "Image %1$d of %2$d: %3$s"
+msgstr ""
+
+#. translators: %s: category name
+#: src-js/terms.js:41
+#, js-format
+msgid "Category \"%s\" does not exist and was not added."
+msgstr ""
+
+#. translators: %s: term name
+#: src-js/terms.js:48
+#, js-format
+msgid "\"%s\" could not be added."
+msgstr ""

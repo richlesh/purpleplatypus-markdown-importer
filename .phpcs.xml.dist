@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<ruleset name="PurplePlatypus Markdown Importer">
+  <description>WordPress coding standards for the plugin code.</description>
+  <file>purpleplatypus-markdown-importer.php</file>
+  <file>uninstall.php</file>
+  <file>src</file>
+  <arg name="extensions" value="php"/>
+  <arg value="ps"/>
+  <config name="testVersion" value="8.3-"/>
+  <config name="minimum_wp_version" value="7.2"/>
+  <rule ref="WordPress">
+    <!-- PSR-4 class files named after the class, as in src/Markdown/Renderer.php. -->
+    <exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+    <exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+    <exclude name="Universal.Files.SeparateFunctionsFromOO"/>
+    <exclude name="Generic.Commenting.DocComment.MissingShort"/>
+    <!-- Doc blocks are written where they explain something, not on every method. -->
+    <exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+    <exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+    <exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+    <exclude name="Squiz.Commenting.FunctionComment.ParamNameNoMatch"/>
+    <exclude name="Squiz.Commenting.FunctionComment.IncorrectTypeHint"/>
+    <exclude name="Squiz.Commenting.ClassComment.Missing"/>
+    <exclude name="Squiz.PHP.CommentedOutCode.Found"/>
+    <exclude name="Squiz.Commenting.FileComment.Missing"/>
+    <exclude name="Squiz.Commenting.VariableComment.Missing"/>
+    <exclude name="Squiz.Commenting.VariableComment.MissingVar"/>
+  </rule>
+  <!-- Names below are dictated by the CommonMark interfaces these classes implement. -->
+  <rule ref="WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase">
+    <exclude-pattern>src/Markdown/*</exclude-pattern>
+  </rule>
+  <rule ref="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid">
+    <exclude-pattern>src/Markdown/*</exclude-pattern>
+  </rule>
+  <rule ref="PHPCompatibilityWP"/>
+  <rule ref="WordPress.WP.I18n">
+    <properties>
+      <property name="text_domain" type="array"><element value="purpleplatypus-markdown-importer"/></property>
+    </properties>
+  </rule>
+  <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+    <properties>
+      <property name="prefixes" type="array"><element value="PPMD"/><element value="ppmd"/></property>
+    </properties>
+  </rule>
+</ruleset>

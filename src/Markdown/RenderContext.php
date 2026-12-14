@@ -1,0 +1,42 @@
+<?php
+/**
+ * Per-render state shared by the Markdown extension pieces.
+ *
+ * @package PPMD
+ */
+
+declare(strict_types=1);
+
+namespace PPMD\Markdown;
+
+final class RenderContext {
+
+	/** Images wider than this (CSS px) get their alt text shown as a caption. */
+	public const CAPTION_MIN_WIDTH = 128;
+
+	/** @var list<string> image URLs as written in the Markdown, in document order, unique. */
+	public array $image_refs = array();
+
+	/** Post title: a leading level-1 heading with the same text is left out. Empty: keep it. */
+	public string $drop_title = '';
+
+	/** True when that heading was left out. */
+	public bool $title_dropped = false;
+
+	/** Text of the first level-1 heading. */
+	public string $title = '';
+
+	public bool $mermaid = false;
+	public bool $code    = false;
+
+	/**
+	 * @param (callable(string):?array{url:string,width?:int,height?:int,srcset?:string,sizes?:string})|null $resolver
+	 *        Maps an image URL as written in the Markdown to the URL (and size) to emit, or null to leave it.
+	 */
+	public function __construct( private readonly mixed $resolver = null ) {}
+
+	/** @return array{url:string,width?:int,height?:int,srcset?:string,sizes?:string}|null */
+	public function resolve( string $src ): ?array {
+		return is_callable( $this->resolver ) ? ( $this->resolver )( $src ) : null;
+	}
+}

@@ -1,0 +1,139 @@
+/* Styles for Markdown imported by PurplePlatypus Markdown Importer.
+   Colours come from the theme where possible; only structure is added here. */
+
+.ppmd-markdown img {
+	max-width: 100%;
+	height: auto;
+}
+
+.ppmd-markdown img.emoji {
+	width: 1.25em;
+	height: 1.25em;
+	vertical-align: -0.2em;
+	margin: 0 0.05em;
+}
+
+/* Figures and rows of figures */
+.ppmd-markdown figure {
+	margin: 1em 0;
+	text-align: center;
+}
+
+.ppmd-markdown figure img {
+	vertical-align: bottom;
+}
+
+.ppmd-markdown .pp-caption {
+	display: block;
+}
+
+.ppmd-markdown figcaption,
+.ppmd-markdown .pp-caption {
+	font-style: italic;
+	font-size: 0.9em;
+	opacity: 0.75;
+}
+
+.ppmd-markdown .figure-row {
+	display: flex;
+	/* One line: widths such as 9% + 19% + 29% + 39% plus the gaps come to a little over
+	   100%, and the figures shrink to fit instead of the last one wrapping. */
+	flex-wrap: nowrap;
+	justify-content: center;
+	align-items: flex-start;
+	gap: 1em 1.5%;
+	margin: 1em 0;
+}
+
+.ppmd-markdown .figure-row figure {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin: 0;
+}
+
+@media (max-width: 600px) {
+	.ppmd-markdown .figure-row {
+		flex-wrap: wrap;
+	}
+}
+
+.ppmd-markdown .figure-row figure[style] img {
+	width: 100%;
+	height: auto;
+}
+
+/* Tables */
+.ppmd-markdown table {
+	border-collapse: collapse;
+	max-width: 100%;
+}
+
+.ppmd-markdown th,
+.ppmd-markdown td {
+	border: 1px solid rgba(128, 128, 128, 0.45);
+	padding: 0.35em 0.75em;
+}
+
+.ppmd-markdown thead th {
+	background: rgba(128, 128, 128, 0.15);
+}
+
+/* Task lists */
+.ppmd-markdown li:has(> input[type="checkbox"]) {
+	list-style-type: none;
+}
+
+.ppmd-markdown input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+/* Alerts */
+.ppmd-markdown .callout {
+	border-left: 4px solid #888;
+	padding: 0.5em 1em;
+	margin: 1em 0;
+	border-radius: 4px;
+	background: rgba(128, 128, 128, 0.08);
+}
+
+.ppmd-markdown .callout > p {
+	margin: 0.25em 0;
+}
+
+.ppmd-markdown .callout-title {
+	font-weight: 600;
+}
+
+.ppmd-markdown .callout-note { border-left-color: #0969da; }
+.ppmd-markdown .callout-note .callout-title { color: #0969da; }
+.ppmd-markdown .callout-tip { border-left-color: #1a7f37; }
+.ppmd-markdown .callout-tip .callout-title { color: #1a7f37; }
+.ppmd-markdown .callout-important { border-left-color: #8250df; }
+.ppmd-markdown .callout-important .callout-title { color: #8250df; }
+.ppmd-markdown .callout-warning { border-left-color: #9a6700; }
+.ppmd-markdown .callout-warning .callout-title { color: #9a6700; }
+.ppmd-markdown .callout-caution { border-left-color: #cf222e; }
+.ppmd-markdown .callout-caution .callout-title { color: #cf222e; }
+
+/* Code, diagrams and math */
+.ppmd-markdown pre {
+	overflow-x: auto;
+}
+
+.ppmd-markdown .mermaid {
+	text-align: center;
+	margin: 1em 0;
+}
+
+.ppmd-markdown mjx-container[display="true"] {
+	display: block;
+	text-align: center;
+	margin: 1em 0;
+	overflow-x: auto;
+}
+
+/* Footnotes */
+.ppmd-markdown .footnotes {
+	font-size: 0.9em;
+}

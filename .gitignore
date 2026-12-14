@@ -1,0 +1,14 @@
+# Dependencies installed by Composer and npm
+/vendor/
+/node_modules/
+
+# Generated: rebuilt by bin/build-zip.sh (composer install, Strauss, npm run build)
+/build/
+/vendor-prefixed/
+/dist/
+
+# Caches and scratch files
+/.phpunit.cache/
+/.phpunit.result.cache
+/e2e/tmp/
+.DS_Store

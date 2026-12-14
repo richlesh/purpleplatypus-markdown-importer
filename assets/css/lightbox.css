@@ -1,0 +1,88 @@
+/* Lightbox for images and Mermaid diagrams (right-click to open), ported from PurplePlatypus. */
+.ppmd-lightbox {
+	display: none;
+	position: fixed;
+	inset: 0;
+	background: rgba(240, 240, 240, 0.95);
+	z-index: 1000000;
+	cursor: default;
+}
+
+.ppmd-lightbox.is-active {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+html.ppmd-lightbox-open {
+	overflow: hidden;
+}
+
+.ppmd-lightbox-toolbar {
+	position: fixed;
+	top: 12px;
+	right: 12px;
+	z-index: 1000001;
+	display: flex;
+	gap: 8px;
+}
+
+.ppmd-lightbox-toolbar button {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.1);
+	border: 1px solid rgba(0, 0, 0, 0.2);
+	border-radius: 4px;
+	color: #333;
+	font: 18px/1 system-ui, sans-serif;
+	cursor: pointer;
+}
+
+.ppmd-lightbox-toolbar button:hover,
+.ppmd-lightbox-toolbar button:focus-visible {
+	background: rgba(0, 0, 0, 0.2);
+}
+
+.ppmd-lightbox-container {
+	overflow: auto;
+	width: calc(100vw - 24px);
+	height: calc(100vh - 24px);
+	margin: 12px;
+	cursor: grab;
+}
+
+.ppmd-lightbox-container.is-grabbing {
+	cursor: grabbing;
+}
+
+.ppmd-lightbox-wrapper {
+	flex-shrink: 0;
+}
+
+.ppmd-lightbox-wrapper img,
+.ppmd-lightbox-wrapper svg {
+	display: block;
+	max-width: none;
+	max-height: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	.ppmd-lightbox {
+		background: rgba(0, 0, 0, 0.9);
+	}
+
+	.ppmd-lightbox-toolbar button {
+		background: rgba(255, 255, 255, 0.15);
+		border-color: rgba(255, 255, 255, 0.3);
+		color: #fff;
+	}
+
+	.ppmd-lightbox-toolbar button:hover,
+	.ppmd-lightbox-toolbar button:focus-visible {
+		background: rgba(255, 255, 255, 0.3);
+	}
+}

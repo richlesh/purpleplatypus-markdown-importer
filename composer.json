@@ -1,0 +1,43 @@
+{
+  "name": "glowingcat/purpleplatypus-markdown-importer",
+  "description": "Import PurplePlatypus-flavored Markdown into WordPress posts.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.3",
+    "enshrined/svg-sanitize": "^1.1.1",
+    "league/commonmark": "^2.7",
+    "symfony/yaml": "^7.3"
+  },
+  "require-dev": {
+    "brianhenryie/strauss": "^0.26",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^11.5",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "autoload": {
+    "psr-4": { "PPMD\\": "src/" }
+  },
+  "autoload-dev": {
+    "psr-4": { "PPMD\\Tests\\": "tests/" }
+  },
+  "config": { "sort-packages": true, "optimize-autoloader": true,
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    } },
+  "extra": {
+    "strauss": {
+      "target_directory": "vendor-prefixed",
+      "namespace_prefix": "PPMD\\Vendor\\",
+      "classmap_prefix": "PPMD_Vendor_",
+      "packages": ["league/commonmark", "enshrined/svg-sanitize", "symfony/yaml"],
+      "delete_vendor_packages": false,
+      "update_call_sites": false
+    }
+  },
+  "scripts": {
+    "prefix": "strauss",
+    "test": "phpunit"
+  }
+}

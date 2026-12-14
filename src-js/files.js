@@ -1,0 +1,142 @@
+import { unzipSync } from 'fflate';
+import { __, sprintf } from '@wordpress/i18n';
+import { ARCHIVE_EXT, IMAGE_EXT, MD_EXT, basename, cleanPath } from './paths';
+
+const MAX_ARCHIVE_BYTES = 200 * 1024 * 1024;
+
+const MIME = {
+	png: 'image/png',
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	svg: 'image/svg+xml',
+};
+
+/** Decode UTF-8 and keep a byte order mark, so the Markdown is stored as it was in the file. */
+export function decodeUtf8( buffer ) {
+	return new TextDecoder( 'utf-8', { fatal: true, ignoreBOM: true } ).decode(
+		buffer
+	);
+}
+
+/**
+ * Read what the user picked: Markdown files, images, folders, ZIP files and TextPacks.
+ *
+ * @param {File[]} fileList Files from an <input> or a drop.
+ * @return {Promise<{markdowns: {path:string,text:string}[], images: Map<string,File>, notes: string[]}>} Result.
+ */
+export async function collect( fileList ) {
+	const markdowns = [];
+	const images = new Map();
+	const notes = [];
+
+	const addMarkdown = ( path, buffer ) => {
+		try {
+			markdowns.push( {
+				path: cleanPath( path ),
+				text: decodeUtf8( buffer ),
+			} );
+		} catch ( e ) {
+			/* translators: %s: file name */
+			const message = __(
+				'%s is not valid UTF-8 text and was skipped.',
+				'purpleplatypus-markdown-importer'
+			);
+			notes.push( sprintf( message, path ) );
+		}
+	};
+	const addImage = ( path, file ) => {
+		images.set( cleanPath( path ), file );
+	};
+
+	for ( const file of Array.from( fileList ) ) {
+		const path = file.webkitRelativePath || file.name;
+		if ( /(^|\/)(__MACOSX\/|\._|\.DS_Store)/.test( path ) ) {
+			continue;
+		}
+		if ( ARCHIVE_EXT.test( file.name ) ) {
+			let total = 0;
+			let entries = {};
+			try {
+				entries = unzipSync(
+					new Uint8Array( await file.arrayBuffer() ),
+					{
+						filter( entry ) {
+							if (
+								entry.name.endsWith( '/' ) ||
+								/(^|\/)(__MACOSX\/|\._)/.test( entry.name )
+							) {
+								return false;
+							}
+							if (
+								! MD_EXT.test( entry.name ) &&
+								! IMAGE_EXT.test( entry.name )
+							) {
+								return false;
+							}
+							total += entry.originalSize;
+							if ( total > MAX_ARCHIVE_BYTES ) {
+								throw new Error(
+									__(
+										'The archive is too large.',
+										'purpleplatypus-markdown-importer'
+									)
+								);
+							}
+							return true;
+						},
+					}
+				);
+			} catch ( e ) {
+				/* translators: 1: file name, 2: error message */
+				const message = __(
+					'%1$s could not be opened: %2$s',
+					'purpleplatypus-markdown-importer'
+				);
+				notes.push( sprintf( message, file.name, e.message ) );
+				continue;
+			}
+			for ( const [ name, data ] of Object.entries( entries ) ) {
+				if ( MD_EXT.test( name ) ) {
+					addMarkdown( name, data );
+				} else {
+					const ext = name.split( '.' ).pop().toLowerCase();
+					addImage(
+						name,
+						new File( [ data ], basename( name ), {
+							type: MIME[ ext ] || '',
+						} )
+					);
+				}
+			}
+		} else if ( MD_EXT.test( file.name ) ) {
+			addMarkdown( path, await file.arrayBuffer() );
+		} else if ( IMAGE_EXT.test( file.name ) ) {
+			addImage( path, file );
+		}
+	}
+
+	// Prefer TextBundle's text.md, then the shallowest, then alphabetical.
+	markdowns.sort( ( a, b ) => {
+		const rank = ( m ) =>
+			/(^|\/)text\.(md|markdown)$/i.test( m.path ) ? 0 : 1;
+		return (
+			rank( a ) - rank( b ) ||
+			a.path.split( '/' ).length - b.path.split( '/' ).length ||
+			a.path.localeCompare( b.path )
+		);
+	} );
+	return { markdowns, images, notes };
+}
+
+/** Data URL for a file, or '' when it is too large to inline in a preview. */
+export function toDataUrl( file, maxBytes = 8 * 1024 * 1024 ) {
+	if ( file.size > maxBytes ) {
+		return Promise.resolve( '' );
+	}
+	return new Promise( ( resolve ) => {
+		const reader = new window.FileReader();
+		reader.onload = () => resolve( String( reader.result ) );
+		reader.onerror = () => resolve( '' );
+		reader.readAsDataURL( file );
+	} );
+}
