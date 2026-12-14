@@ -65,7 +65,15 @@ registerBlockType( 'ppmd/markdown', {
 		'purpleplatypus-markdown-importer'
 	),
 	category: 'text',
-	icon: 'editor-code',
+	icon: (
+		<img
+			src={ `${ cfg.assetsUrl }images/icon.svg` }
+			alt=""
+			width={ 24 }
+			height={ 24 }
+			className="ppmd-icon"
+		/>
+	),
 	attributes: {
 		html: {
 			type: 'string',

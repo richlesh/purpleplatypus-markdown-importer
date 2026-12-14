@@ -1,18 +1,18 @@
 === PurplePlatypus Markdown Importer ===
-Contributors: glowingcat
+Contributors: richlesh
 Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.1.2
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Import PurplePlatypus-flavored Markdown files into posts and pages. The Markdown is kept as written, converted to HTML when you save, and served from the stored HTML.
+Import PurplePlatypus and GitHub-flavored Markdown into posts, with images, math, Mermaid diagrams and code highlighting.
 
 == Description ==
 
-Write in PurplePlatypus (or any editor that produces GitHub-flavored Markdown), then import the file into a post from the block editor.
+Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Markdown editor for macOS, Windows and Linux (or in any editor that produces GitHub-flavored Markdown), then import the file into a post from the block editor.
 
 * **Markdown is stored as is** in post meta, so you can edit it in WordPress, download it, or replace it with a newer version of the file. Post revisions keep earlier versions.
 * **HTML is generated when you save**, from the Markdown, and stored in the post content. Visitors get the stored HTML. Nothing is converted on page views.
@@ -32,11 +32,11 @@ Write in PurplePlatypus (or any editor that produces GitHub-flavored Markdown), 
 * Fenced code with syntax highlighting (highlight.js, including Codegen and CPUSim64)
 * Mermaid diagrams in `mermaid` code blocks
 * Images with `{width=50%}` or `{height=100}` attributes, captions from the alt text, and rows of images side by side
-* Right-click (Control-click on a Mac) an image or Mermaid diagram on the page to enlarge it, with zoom, drag to pan and fit to window
+* Right-click (Control-click on a Mac) an image or Mermaid diagram on the page to enlarge it, with zoom, drag to pan, fit to window and a Download button
 
 = Where the buttons are =
 
-Open a post or page in the block editor. The **Markdown** icon in the top bar opens a sidebar with Import, Edit Markdown, Preview and Download. The same import dialog is under the three-dot menu as **Markdown Import…**.
+Open a post or page in the block editor. The **Markdown** button in the top bar (the PurplePlatypus mascot) opens a sidebar with Import, Edit Markdown, Preview and Download. The import dialog is also in the editor's Options menu (⋮), under **Panels → Markdown Import…**.
 
 = Giving it your images =
 
@@ -97,6 +97,34 @@ No. Deleting the plugin leaves posts, Markdown sources, image lists and Media Li
 * `ppmd_generate_image_sizes` (default false)
 * `ppmd_post_types` (default `post`, `page`)
 
+== Screenshots ==
+
+1. A post made from imported Markdown in the block editor, with the Markdown sidebar: edit, re-import, preview or download the Markdown.
+2. The import dialog: front matter values to copy into the post, and the images that will be uploaded to the Media Library.
+3. Editing the stored Markdown with a live preview of the page.
+4. The Preview dialog: the page as it will be saved, with math typeset by MathJax, a Mermaid diagram and highlighted code.
+5. On the published page, right-click (Control-click on a Mac) an image or diagram to open it in the lightbox, with zoom and a Download button.
+
+== External services ==
+
+The plugin contacts other websites only in these two cases:
+
+* **GitHub emoji images.** GitHub's own shortcodes that have no emoji character, such as `:shipit:` and `:octocat:`, are shown as images loaded from GitHub (`github.githubassets.com`). When a post uses one, each visitor's browser requests the image from GitHub, which receives the visitor's IP address and browser details. Posts without such shortcodes make no requests to GitHub. Standard emoji are characters and load nothing. GitHub [terms of service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+* **Images linked from other websites.** When an editor imports Markdown that links an image by web address (`https://...`), the site downloads that image once, from the address in the Markdown, and stores it in the Media Library. This happens only during an import, only for addresses written in the imported Markdown, and only when "Download images linked from other websites" is ticked in the import dialog. Which site is contacted, and its terms, depend on the address. Turn this off for the whole site with `add_filter( 'ppmd_allow_remote_images', '__return_false' );`.
+
+highlight.js, MathJax and Mermaid are included in the plugin and loaded from your own site, never from a CDN. This includes the parts of MathJax it loads only when needed: TeX extensions such as `\color`, `\cancel` and `\ce`, and the accessibility explorer with its speech data.
+
+== Source code ==
+
+The editor script `build/index.js` is compiled from the files in `src-js/`, which are included in the plugin. To rebuild it, run `npm install` and `npm run build` in the plugin folder (see `package.json`). The PHP libraries in `vendor-prefixed/` are readable PHP, copied from Composer packages with their namespaces changed by Strauss (see `composer.json`).
+
+The bundled JavaScript libraries are the minified releases published by their projects; their source is available here:
+
+* highlight.js: https://github.com/highlightjs/highlight.js
+* MathJax: https://github.com/mathjax/MathJax-src
+* Mermaid: https://github.com/mermaid-js/mermaid
+* fflate (compiled into `build/index.js`): https://github.com/101arrowz/fflate
+
 == Third-party software ==
 
 Bundled in the plugin:
@@ -105,21 +133,24 @@ Bundled in the plugin:
 * enshrined/svg-sanitize 1.1.1 (GPL-2.0-or-later)
 * highlight.js 11.11.1 (BSD-3-Clause)
 * Mermaid 11.16.1 (MIT)
-* MathJax 4.0.6 (Apache-2.0)
+* MathJax 3.2.2 (Apache-2.0), with its TeX extensions, MathML input, accessibility modules and speech-rule-engine data
 * gemoji emoji names (MIT)
-* fflate (MIT), compiled into the editor script
+* fflate 0.8.4 (MIT), compiled into the editor script
 
 == Changelog ==
 
-= 0.1.2 =
-* Lightbox: right-click (Control-click on a Mac) an image or Mermaid diagram on the page or in the Preview dialog to enlarge it, as in PurplePlatypus.
+= 1.0.0 =
+* First public release.
+* Import Markdown files into posts and pages from the block editor, together with their images: chosen files, a folder, a ZIP file or a TextPack. Front matter can fill the title, slug, excerpt, date, tags and categories.
+* The Markdown is stored as written and kept in post revisions. Edit it in WordPress with a live preview, re-import a new version, or download it. The page is generated when the post is saved and served as stored HTML.
+* PurplePlatypus-flavored Markdown: GitHub tables, task lists, footnotes and alerts, `++insert++`, `~sub~` and `^sup^`, emoji shortcodes, math with MathJax, Mermaid diagrams, highlighted code (including Codegen and CPUSim64), image sizes, captions and rows of images.
+* PNG, JPG and SVG images are uploaded once to a folder named after the post's slug, reused across posts, and moved when the slug changes. SVG files are sanitized.
+* Right-click (Control-click on a Mac) an image or diagram to open it in a lightbox with zoom and a Download button.
+* A first heading that repeats the post title is left out of the page (can be switched off).
+* All libraries are bundled; nothing is loaded from a CDN.
+* WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
-= 0.1.1 =
-* Images in a row with percentage widths were shrunk twice; they now get their width once and the row stays on one line.
-* Images with alt text shown wider than 128px get a caption anywhere in the page (in text, lists and tables), as in PurplePlatypus. Captions of small images in a row are hidden.
-* The preview in the block editor fills the editor width and shows the whole page; the Preview dialog has one scrollbar.
-* Saving right after editing the Markdown no longer leaves the post marked as unsaved.
-* Each image is stored once and reused across posts; images move with the post's slug; a first heading that repeats the title is left out.
+== Upgrade Notice ==
 
-= 0.1.0 =
-* First version.
+= 1.0.0 =
+First public release.

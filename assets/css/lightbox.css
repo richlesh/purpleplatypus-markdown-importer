@@ -47,6 +47,10 @@ html.ppmd-lightbox-open {
 	background: rgba(0, 0, 0, 0.2);
 }
 
+.ppmd-lightbox-toolbar svg {
+	display: block;
+}
+
 .ppmd-lightbox-container {
 	overflow: auto;
 	width: calc(100vw - 24px);

@@ -84,6 +84,8 @@
 				var div = document.createElement( 'div' );
 				div.className = 'mermaid';
 				div.textContent = code.textContent;
+				// Kept for the lightbox's Download button, which draws the diagram again for a file.
+				div.setAttribute( 'data-ppmd-source', code.textContent );
 				code.parentElement.replaceWith( div );
 			} );
 

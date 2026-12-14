@@ -18,7 +18,9 @@ mkdir -p dist
 rm -f "$out"
 tmp=$(mktemp -d)
 mkdir "$tmp/$slug"
-cp -R purpleplatypus-markdown-importer.php uninstall.php readme.txt assets build data languages src vendor-prefixed "$tmp/$slug/"
+# src-js/, package.json and composer.json are the source of build/ and vendor-prefixed/; the
+# plugin directory requires the source of compiled code to be included.
+cp -R purpleplatypus-markdown-importer.php uninstall.php readme.txt assets build data languages src vendor-prefixed src-js package.json composer.json "$tmp/$slug/"
 # Strauss leaves composer metadata and tests of the bundled libraries behind.
 find "$tmp/$slug" -name '.DS_Store' -delete
 ( cd "$tmp" && zip -qr "$OLDPWD/$out" "$slug" )

@@ -53,16 +53,15 @@ final class ImageImporter {
 	private static function find_existing( string $sha256, string $mime ): int {
 		$ids = get_posts(
 			array(
-				'post_type'        => 'attachment',
-				'post_status'      => 'any',
-				'posts_per_page'   => 5,
-				'fields'           => 'ids',
-				'orderby'          => 'ID',
-				'order'            => 'ASC',
-				'no_found_rows'    => true,
-				'suppress_filters' => true,
-				'meta_key'         => Meta::ATTACHMENT_SHA, // phpcs:ignore WordPress.DB.SlowDBQuery
-				'meta_value'       => $sha256, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'post_type'      => 'attachment',
+				'post_status'    => 'any',
+				'posts_per_page' => 5,
+				'fields'         => 'ids',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				'no_found_rows'  => true,
+				'meta_key'       => Meta::ATTACHMENT_SHA, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value'     => $sha256, // phpcs:ignore WordPress.DB.SlowDBQuery
 			)
 		);
 		foreach ( $ids as $id ) {

@@ -5,7 +5,6 @@ import {
 	PluginSidebar,
 	PluginSidebarMoreMenuItem,
 } from '@wordpress/editor';
-import { SVG, Path } from '@wordpress/primitives';
 import { useDispatch, useSelect } from '@wordpress/data';
 import './block';
 import { cfg } from './config';
@@ -16,11 +15,18 @@ import SidebarBody from './Sidebar';
 import { uiStore } from './store';
 import './editor.css';
 
-/** A document with a down arrow: "Markdown" import. */
+/**
+ * The PurplePlatypus mascot (assets/images/icon.svg, the same picture as the plugin's
+ * WordPress.org icon). Loaded as an image file so the editor script stays small.
+ */
 const icon = (
-	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-		<Path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Zm2.5-1a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-11a1 1 0 0 0-1-1h-11ZM7 15.5v-7h1.6l1.9 2.7 1.9-2.7H14v7h-1.5v-4.6l-2 2.7-2-2.7v4.6H7Zm8.5-3h1.2V10h1.5l-2.1 3.2-2.1-3.2h1.5v2.5Z" />
-	</SVG>
+	<img
+		src={ `${ cfg.assetsUrl }images/icon.svg` }
+		alt=""
+		width={ 24 }
+		height={ 24 }
+		className="ppmd-icon"
+	/>
 );
 
 function Modals() {

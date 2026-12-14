@@ -47,14 +47,36 @@ final class Frontend {
 		return $content;
 	}
 
+	/**
+	 * MathJax settings. MathJax loads TeX extensions (\\color, \\cancel, \\ce, ...), the menu's
+	 * accessibility modules and their speech data only when they are needed, from the folder in
+	 * `loader.paths.mathjax`. All of them are bundled in that folder, so nothing comes from a CDN.
+	 *
+	 * @param string $root URL of the bundled MathJax folder, without a trailing slash.
+	 * @return array<string,mixed>
+	 */
+	public static function mathjax_config( string $root ): array {
+		return array(
+			'loader'  => array( 'paths' => array( 'mathjax' => $root ) ),
+			'tex'     => array(
+				'inlineMath'  => array( array( '\\(', '\\)' ) ),
+				'displayMath' => array( array( '$$', '$$' ), array( '\\[', '\\]' ) ),
+			),
+			'options' => array( 'skipHtmlTags' => array( 'script', 'noscript', 'style', 'textarea', 'pre', 'code' ) ),
+			'svg'     => array( 'fontCache' => 'global' ),
+			'startup' => array( 'typeset' => false ),
+		);
+	}
+
 	/** @return array<string,string> Labels for the lightbox buttons. */
 	public static function lightbox_text(): array {
 		return array(
-			'zoomIn'  => __( 'Zoom in', 'purpleplatypus-markdown-importer' ),
-			'zoomOut' => __( 'Zoom out', 'purpleplatypus-markdown-importer' ),
-			'fit'     => __( 'Fit to window', 'purpleplatypus-markdown-importer' ),
-			'close'   => __( 'Close', 'purpleplatypus-markdown-importer' ),
-			'label'   => __( 'Enlarged image', 'purpleplatypus-markdown-importer' ),
+			'zoomIn'   => __( 'Zoom in', 'purpleplatypus-markdown-importer' ),
+			'zoomOut'  => __( 'Zoom out', 'purpleplatypus-markdown-importer' ),
+			'fit'      => __( 'Fit to window', 'purpleplatypus-markdown-importer' ),
+			'download' => __( 'Download', 'purpleplatypus-markdown-importer' ),
+			'close'    => __( 'Close', 'purpleplatypus-markdown-importer' ),
+			'label'    => __( 'Enlarged image', 'purpleplatypus-markdown-importer' ),
 		);
 	}
 
@@ -133,7 +155,7 @@ final class Frontend {
 		if ( ! empty( $features['math'] ) ) {
 			wp_register_script(
 				'ppmd-mathjax',
-				$url . 'vendor/tex-svg.js',
+				$url . 'vendor/mathjax/tex-svg.js',
 				array(),
 				$ver,
 				array(
@@ -141,11 +163,7 @@ final class Frontend {
 					'strategy'  => 'defer',
 				)
 			);
-			wp_add_inline_script(
-				'ppmd-mathjax',
-				'window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],displayMath:[["$$","$$"],["\\\\[","\\\\]"]]},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]},svg:{fontCache:"global"},startup:{typeset:false}};',
-				'before'
-			);
+			wp_add_inline_script( 'ppmd-mathjax', 'window.MathJax = ' . wp_json_encode( self::mathjax_config( $url . 'vendor/mathjax' ) ) . ';', 'before' );
 			wp_enqueue_script( 'ppmd-mathjax' );
 			$deps[] = 'ppmd-mathjax';
 		}

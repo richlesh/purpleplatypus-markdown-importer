@@ -1,8 +1,37 @@
 import { useEffect, useMemo, useRef } from '@wordpress/element';
 import { cfg } from './config';
 
-const MATHJAX_CONFIG =
-	'window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],displayMath:[["$$","$$"],["\\\\[","\\\\]"]]},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]},svg:{fontCache:"global"},startup:{typeset:false}};';
+/**
+ * MathJax settings for the preview: the same as PPMD\\Frontend::mathjax_config(). Extensions,
+ * accessibility modules and speech data load on demand from the bundled MathJax folder.
+ *
+ * @param {string} root URL of the bundled MathJax folder.
+ */
+const mathjaxConfig = ( root ) =>
+	'window.MathJax=' +
+	JSON.stringify( {
+		loader: { paths: { mathjax: root } },
+		tex: {
+			inlineMath: [ [ '\\(', '\\)' ] ],
+			displayMath: [
+				[ '$$', '$$' ],
+				[ '\\[', '\\]' ],
+			],
+		},
+		options: {
+			skipHtmlTags: [
+				'script',
+				'noscript',
+				'style',
+				'textarea',
+				'pre',
+				'code',
+			],
+		},
+		svg: { fontCache: 'global' },
+		startup: { typeset: false },
+	} ).replace( /</g, '\\u003c' ) +
+	';';
 
 /** Which libraries a piece of generated HTML needs, for HTML that has no stored feature flags. */
 export function guessFeatures( html ) {
@@ -45,8 +74,8 @@ export function buildDocument( html, features, { lightbox = true } = {} ) {
 	const scripts = js.map( ( src ) => `<script src="${ src }"></script>` );
 	if ( f.math ) {
 		scripts.push(
-			`<script>${ MATHJAX_CONFIG }</script>`,
-			`<script src="${ a }vendor/tex-svg.js"></script>`
+			`<script>${ mathjaxConfig( a + 'vendor/mathjax' ) }</script>`,
+			`<script src="${ a }vendor/mathjax/tex-svg.js"></script>`
 		);
 	}
 	scripts.push( `<script src="${ a }js/frontend.js"></script>` );
@@ -137,7 +166,7 @@ export default function PreviewFrame( {
 			ref={ ref }
 			className="ppmd-frame"
 			title={ title }
-			sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+			sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads"
 			srcDoc={ doc }
 			// Inline, because the editor canvas does not load the plugin's stylesheet.
 			style={ {

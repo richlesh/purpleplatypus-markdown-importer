@@ -408,6 +408,21 @@ try {
 		( await page.getByText( 'demo.md' ).count() ) > 0,
 		'sidebar shows the imported file name'
 	);
+	const download = page.getByRole( 'button', { name: 'Download .md' } );
+	check(
+		await download.evaluate( ( b ) =>
+			b.classList.contains( 'is-secondary' )
+		),
+		'Download .md has a border like the other buttons'
+	);
+	const about = page.getByRole( 'link', { name: /Get PurplePlatypus/ } );
+	check(
+		( await about.getAttribute( 'href' ) ) ===
+			'https://www.glowingcat.com/PurplePlatypus.html' &&
+			( await about.getAttribute( 'target' ) ) === '_blank' &&
+			/noopener/.test( ( await about.getAttribute( 'rel' ) ) || '' ),
+		'About panel links to PurplePlatypus in a new tab'
+	);
 
 	// The sidebar switch brings the first heading back, and takes it away again.
 	const dropSwitch = page.getByLabel(

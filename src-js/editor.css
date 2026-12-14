@@ -1,3 +1,10 @@
+.ppmd-icon {
+	display: block;
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
+}
+
 .ppmd-block {
 	border: 1px solid #ddd;
 	border-radius: 2px;
@@ -120,6 +127,21 @@
 	flex: 1 1 auto;
 	min-height: 0;
 	height: auto;
+}
+
+.ppmd-about-body {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	margin-bottom: 8px;
+}
+
+.ppmd-about-body img {
+	flex: 0 0 48px;
+}
+
+.ppmd-about-body p {
+	margin: 0;
 }
 
 .ppmd-side-buttons {
