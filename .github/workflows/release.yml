@@ -65,9 +65,11 @@ jobs:
             fi
           fi
 
+      # The build tools (Strauss and its Symfony dependencies) need PHP 8.4.1 or newer. The plugin
+      # itself still runs on PHP 8.3.
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           tools: composer
 
       - uses: actions/setup-node@v4
