@@ -1,10 +1,3 @@
-<style>
-    figcaption {
-        text-align: center;
-        text-style: italic;
-    }
-</style>
-
 <img src="wporg-assets/icon-256x256.png" alt="" width="128" align="right">
 
 # PurplePlatypus Markdown Importer
@@ -13,12 +6,10 @@ A WordPress plugin that imports PurplePlatypus and GitHub-flavored Markdown into
 
 Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Markdown editor for macOS, Windows and Linux, or in any editor that produces GitHub-flavored Markdown. Then import the file from the block editor. The Markdown is kept as written, so you can edit it in WordPress or replace it with a new version of the file later.
 
-<div style="text-align: center;">
-
-<figure><img src="wporg-assets/screenshot-1.png" alt="Block Editor"
-  width="80%"><figcaption>A post made from imported Markdown in the block<br>editor, with the Markdown sidebar</figcaption></figure>
-
-</div>
+<p align="center">
+  <img src="wporg-assets/screenshot-1.png" alt="Block Editor" width="80%"><br>
+  <em>A post made from imported Markdown in the block<br>editor, with the Markdown sidebar</em>
+</p>
 
 ## Features
 
@@ -44,8 +35,8 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 
 |   |   |
 |---|---|
-| <figure><img src="wporg-assets/screenshot-2.png" alt="Import Dialog" width="100%"><figcaption>Markdown Import Dialog</figcaption></figure> | <figure><img src="wporg-assets/screenshot-3.png" alt="Markdown Editor" width="100%"><figcaption>Markdown Editor with Live Preview</figcaption></figure> |
-| <figure><img src="wporg-assets/screenshot-4.png" alt="Post Preview Dialog" width="100%"><figcaption>Post Preview Dialog</figcaption></figure> | <figure><img src="wporg-assets/screenshot-5.png" alt="Lightbox Image Viewer" width="100%"><figcaption>Lightbox Image Viewer</figcaption></figure> |
+| <p align="center"><img src="wporg-assets/screenshot-2.png" alt="Import Dialog" width="100%"><br><em>Markdown Import Dialog</em></p> | <p align="center"><img src="wporg-assets/screenshot-3.png" alt="Markdown Editor" width="100%"><br><em>Markdown Editor with Live Preview</em></p> |
+| <p align="center"><img src="wporg-assets/screenshot-4.png" alt="Post Preview Dialog" width="100%"><br><em>Post Preview Dialog</em></p> | <p align="center"><img src="wporg-assets/screenshot-5.png" alt="Lightbox Image Viewer" width="100%"><br><em>Lightbox Image Viewer</em></p> |
 
 ## Requirements
 
