@@ -128,4 +128,4 @@ node e2e/lightbox.mjs <id> # lightbox and downloads, for a post with an image an
 
 ## License
 
-GPL-2.0-or-later. Bundled libraries keep their own licenses: league/commonmark (BSD-3-Clause) with its dependencies (MIT or BSD-3-Clause), symfony/yaml (MIT), enshrined/svg-sanitize (GPL-2.0-or-later), highlight.js 11.11.1 (BSD-3-Clause), MathJax 3.2.2 (Apache-2.0), Mermaid 11.16.1 (MIT), fflate 0.8.4 (MIT) and the gemoji emoji names (MIT).
+GPL-2.0-or-later; see [`LICENSE`](LICENSE). Bundled libraries keep their own licenses: league/commonmark (BSD-3-Clause) with its dependencies (MIT or BSD-3-Clause), symfony/yaml (MIT), enshrined/svg-sanitize (GPL-2.0-or-later), highlight.js 11.11.1 (BSD-3-Clause), MathJax 3.2.2 (Apache-2.0), Mermaid 11.16.1 (MIT), fflate 0.8.4 (MIT) and the gemoji emoji names (MIT).
