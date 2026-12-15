@@ -1,3 +1,10 @@
+<style>
+    figcaption {
+        text-align: center;
+        text-style: italic;
+    }
+</style>
+
 <img src="wporg-assets/icon-256x256.png" alt="" width="128" align="right">
 
 # PurplePlatypus Markdown Importer
@@ -6,8 +13,12 @@ A WordPress plugin that imports PurplePlatypus and GitHub-flavored Markdown into
 
 Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Markdown editor for macOS, Windows and Linux, or in any editor that produces GitHub-flavored Markdown. Then import the file from the block editor. The Markdown is kept as written, so you can edit it in WordPress or replace it with a new version of the file later.
 
+<div style="text-align: center;">
+
 <figure><img src="wporg-assets/screenshot-1.png" alt="Block Editor"
   width="80%"><figcaption>A post made from imported Markdown in the block<br>editor, with the Markdown sidebar</figcaption></figure>
+
+</div>
 
 ## Features
 
