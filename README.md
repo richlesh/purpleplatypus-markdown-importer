@@ -7,7 +7,7 @@ A WordPress plugin that imports PurplePlatypus and GitHub-flavored Markdown into
 Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Markdown editor for macOS, Windows and Linux, or in any editor that produces GitHub-flavored Markdown. Then import the file from the block editor. The Markdown is kept as written, so you can edit it in WordPress or replace it with a new version of the file later.
 
 <p align="center">
-  <img src="wporg-assets/screenshot-1.png" alt="Block Editor" width="80%"><br>
+  <img src="wporg-assets/screenshot-1.png" alt="" width="80%"><br>
   <em>A post made from imported Markdown in the block<br>editor, with the Markdown sidebar</em>
 </p>
 
@@ -35,8 +35,8 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 
 |   |   |
 |---|---|
-| <p align="center"><img src="wporg-assets/screenshot-2.png" alt="Import Dialog" width="100%"><br><em>Markdown Import Dialog</em></p> | <p align="center"><img src="wporg-assets/screenshot-3.png" alt="Markdown Editor" width="100%"><br><em>Markdown Editor with Live Preview</em></p> |
-| <p align="center"><img src="wporg-assets/screenshot-4.png" alt="Post Preview Dialog" width="100%"><br><em>Post Preview Dialog</em></p> | <p align="center"><img src="wporg-assets/screenshot-5.png" alt="Lightbox Image Viewer" width="100%"><br><em>Lightbox Image Viewer</em></p> |
+| <p align="center"><img src="wporg-assets/screenshot-2.png" alt="" width="100%"><br><em>Markdown Import Dialog</em></p> | <p align="center"><img src="wporg-assets/screenshot-3.png" alt="" width="100%"><br><em>Markdown Editor with Live Preview</em></p> |
+| <p align="center"><img src="wporg-assets/screenshot-4.png" alt="" width="100%"><br><em>Post Preview Dialog</em></p> | <p align="center"><img src="wporg-assets/screenshot-5.png" alt="" width="100%"><br><em>Lightbox Image Viewer</em></p> |
 
 ## Requirements
 
