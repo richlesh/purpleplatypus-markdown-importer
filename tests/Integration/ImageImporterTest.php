@@ -115,12 +115,48 @@ final class ImageImporterTest extends TestCase {
 		$this->assertFalse( has_filter( 'upload_dir', '__return_true' ) );
 	}
 
+	/** 3x2 WebP. */
+	private const WEBP = 'UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoDAAIAAgA0JaACdLoB+AADsAD+8MQL/yC5YXXI1/8gP+QH/ID/+PIAAAA=';
+	/** 4x3 GIF with two frames (red, blue) that loops. */
+	private const ANIMATED_GIF = 'R0lGODlhBAADAPAAAP8AAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAABAADAAACA4SPVgAh+QQAFAAAACwAAAAABAADAIAAAP8AAAACA4SPVgA7';
+
+	public function test_gif_and_webp_are_imported_as_they_are(): void {
+		$id = $this->post( 'gif-webp' );
+		foreach ( array(
+			'anim.gif' => array( self::ANIMATED_GIF, 'gif', 'image/gif', 4, 3 ),
+			'pic.webp' => array( self::WEBP, 'webp', 'image/webp', 3, 2 ),
+		) as $name => [ $b64, $ext, $mime, $w, $h ] ) {
+			$src  = $this->tmp( base64_decode( $b64 ) );
+			$hash = hash_file( 'sha256', $src ); // The import moves the file into uploads.
+			$res = ImageImporter::import_file( $id, $name, $src, $name );
+			$this->assertIsArray( $res, $name . ': ' . ( is_wp_error( $res ) ? $res->get_error_message() : '' ) );
+			$this->assertStringEndsWith( '.' . $ext, $res['url'] );
+			$this->assertSame( $mime, get_post_mime_type( $res['id'] ) );
+			$this->assertSame( array( $w, $h ), array( $res['width'], $res['height'] ) );
+			$this->assertSame( $hash, hash_file( 'sha256', get_attached_file( $res['id'] ) ), "$name is stored byte for byte" );
+			$this->assertSame( array(), wp_get_attachment_metadata( $res['id'] )['sizes'] ?? array(), "$name has no resized copies" );
+		}
+		$this->assertStringContainsString( 'NETSCAPE2.0', (string) file_get_contents( get_attached_file( ImageImporter::map( $id )['anim.gif']['id'] ) ), 'the GIF keeps its animation' );
+
+		Storage::save_source( $id, "![Animated](anim.gif)\n\n![Photo](pic.webp)" );
+		clean_post_cache( $id );
+		$html = get_post_field( 'post_content', $id, 'raw' );
+		$this->assertMatchesRegularExpression( '#src="[^"]+/gif-webp/anim[^"]*\.gif"#', $html );
+		$this->assertMatchesRegularExpression( '#src="[^"]+/gif-webp/pic[^"]*\.webp"#', $html );
+	}
+
+	public function test_a_file_renamed_to_another_type_keeps_its_real_type(): void {
+		$id  = $this->post();
+		$res = ImageImporter::import_file( $id, 'really-webp.png', $this->tmp( base64_decode( self::WEBP ) ), 'really-webp.png' );
+		$this->assertStringEndsWith( '.webp', $res['url'] );
+	}
+
 	public function test_rejects_other_files_even_with_an_image_name(): void {
 		$id = $this->post();
 		foreach ( array(
 			'php'  => '<?php echo 1;',
 			'html' => '<html><body>hi</body></html>',
-			'gif'  => base64_decode( 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' ),
+			'bmp'  => 'BM' . str_repeat( "\0", 60 ),
 			'txt'  => 'not an image',
 		) as $label => $bytes ) {
 			$res = ImageImporter::import_file( $id, "x-{$label}.png", $this->tmp( $bytes ), "x-{$label}.png" );

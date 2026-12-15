@@ -202,7 +202,9 @@ export default function EditModal() {
 					variant="secondary"
 					onClick={ () =>
 						pickFiles(
-							{ accept: '.png,.jpg,.jpeg,.svg,.zip,.textpack' },
+							{
+								accept: '.png,.jpg,.jpeg,.gif,.webp,.svg,.zip,.textpack',
+							},
 							addImages
 						)
 					}

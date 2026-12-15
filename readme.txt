@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 * **Markdown is stored as is** in post meta, so you can edit it in WordPress, download it, or replace it with a newer version of the file. Post revisions keep earlier versions.
 * **HTML is generated when you save**, from the Markdown, and stored in the post content. Visitors get the stored HTML. Nothing is converted on page views.
 * **Preview before you save**, in the import dialog and while editing.
-* **Images are uploaded to the Media Library**, in a folder named after the post slug (`uploads/my-post/`). PNG, JPG and SVG are supported. Each image is stored once: it is used wherever the Markdown refers to it, a file that is already in the Media Library from another import is reused instead of copied, and WordPress does not make resized copies. So a PNG and an SVG are two files, however many posts use them. The Markdown keeps its original image paths; only the generated HTML points at the uploaded copies.
+* **Images are uploaded to the Media Library**, in a folder named after the post slug (`uploads/my-post/`). PNG, JPG, GIF (including animated GIFs), WebP and SVG are supported. Each image is stored once: it is used wherever the Markdown refers to it, a file that is already in the Media Library from another import is reused instead of copied, and WordPress does not make resized copies. So a PNG and an SVG are two files, however many posts use them. The Markdown keeps its original image paths; only the generated HTML points at the uploaded copies.
 * **The images follow the slug.** If the slug changes, the images move to the new folder and the page is generated again with their new addresses.
 * **A first `# Title` heading that repeats the post title is left out** of the page, because the theme shows the title already. A switch in the sidebar turns this off.
 
@@ -139,18 +139,24 @@ Bundled in the plugin:
 
 == Changelog ==
 
+= 1.0.1 =
+* GIF (including animated GIFs) and WebP images can be imported, in addition to PNG, JPG and SVG.
+
 = 1.0.0 =
 * First public release.
 * Import Markdown files into posts and pages from the block editor, together with their images: chosen files, a folder, a ZIP file or a TextPack. Front matter can fill the title, slug, excerpt, date, tags and categories.
 * The Markdown is stored as written and kept in post revisions. Edit it in WordPress with a live preview, re-import a new version, or download it. The page is generated when the post is saved and served as stored HTML.
 * PurplePlatypus-flavored Markdown: GitHub tables, task lists, footnotes and alerts, `++insert++`, `~sub~` and `^sup^`, emoji shortcodes, math with MathJax, Mermaid diagrams, highlighted code (including Codegen and CPUSim64), image sizes, captions and rows of images.
-* PNG, JPG and SVG images are uploaded once to a folder named after the post's slug, reused across posts, and moved when the slug changes. SVG files are sanitized.
+* PNG, JPG, GIF, WebP and SVG images are uploaded once to a folder named after the post's slug, reused across posts, and moved when the slug changes. SVG files are sanitized.
 * Right-click (Control-click on a Mac) an image or diagram to open it in a lightbox with zoom and a Download button.
 * A first heading that repeats the post title is left out of the page (can be switched off).
 * All libraries are bundled; nothing is loaded from a CDN.
 * WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Adds GIF and WebP images.
 
 = 1.0.0 =
 First public release.

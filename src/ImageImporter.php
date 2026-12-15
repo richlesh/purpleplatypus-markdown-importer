@@ -241,19 +241,26 @@ final class ImageImporter {
 	}
 
 	/**
-	 * Check that the file is a PNG, JPEG or SVG (by content, not by name) and, for SVG, sanitise it.
+	 * Check that the file is a PNG, JPEG, GIF, WebP or SVG (by content, not by name) and, for SVG,
+	 * sanitise it. GIF and WebP files are stored unchanged, so animations keep working.
 	 *
 	 * @return array{path:string,ext:string,mime:string,sha256:string,width:int,height:int}|\WP_Error
 	 */
 	private static function prepare( string $path ) {
-		$unsupported = new \WP_Error( 'ppmd_image_type', __( 'Only PNG, JPG and SVG images can be imported.', 'purpleplatypus-markdown-importer' ), array( 'status' => 415 ) );
+		$unsupported = new \WP_Error( 'ppmd_image_type', __( 'Only PNG, JPG, GIF, WebP and SVG images can be imported.', 'purpleplatypus-markdown-importer' ), array( 'status' => 415 ) );
 
-		$info = wp_getimagesize( $path );
-		if ( is_array( $info ) && in_array( $info['mime'] ?? '', array( 'image/png', 'image/jpeg' ), true ) ) {
+		$info   = wp_getimagesize( $path );
+		$raster = array(
+			'image/png'  => 'png',
+			'image/jpeg' => 'jpg',
+			'image/gif'  => 'gif',
+			'image/webp' => 'webp',
+		);
+		if ( is_array( $info ) && isset( $raster[ $info['mime'] ?? '' ] ) ) {
 			$mime = $info['mime'];
 			return array(
 				'path'   => $path,
-				'ext'    => 'image/png' === $mime ? 'png' : 'jpg',
+				'ext'    => $raster[ $mime ],
 				'mime'   => $mime,
 				'sha256' => hash_file( 'sha256', $path ),
 				'width'  => (int) $info[0],
@@ -381,7 +388,8 @@ final class ImageImporter {
 			return $data;
 		};
 		// One file per image. WordPress would otherwise write 150, 300 and 768 pixel copies of every
-		// PNG and JPG, and a scaled copy of large ones, none of which the generated HTML uses.
+		// PNG, JPG, GIF and WebP, and a scaled copy of large ones, none of which the generated HTML
+		// uses. For an animated GIF the copies would also be single frames.
 		$no_sizes = ! apply_filters( 'ppmd_generate_image_sizes', false );
 		if ( $no_sizes ) {
 			add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );

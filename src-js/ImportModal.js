@@ -295,7 +295,7 @@ export default function ImportModal() {
 							onClick={ () =>
 								pickFiles(
 									{
-										accept: '.md,.markdown,.txt,.zip,.textpack,.png,.jpg,.jpeg,.svg',
+										accept: '.md,.markdown,.txt,.zip,.textpack,.png,.jpg,.jpeg,.gif,.webp,.svg',
 									},
 									onFiles
 								)
@@ -446,7 +446,7 @@ export default function ImportModal() {
 							onClick={ () =>
 								pickFiles(
 									{
-										accept: '.png,.jpg,.jpeg,.svg,.zip,.textpack',
+										accept: '.png,.jpg,.jpeg,.gif,.webp,.svg,.zip,.textpack',
 									},
 									onFiles
 								)

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T23:44:14+00:00\n"
-"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.0\n"
+"POT-Creation-Date: 2026-12-15T00:08:48+00:00\n"
+"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/purpleplatypus-markdown-importer\n"
 "X-Domain: purpleplatypus-markdown-importer\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -74,11 +74,11 @@ msgstr ""
 msgid "The image could not be downloaded."
 msgstr ""
 
-#: src/ImageImporter.php:249
-msgid "Only PNG, JPG and SVG images can be imported."
+#: src/ImageImporter.php:250
+msgid "Only PNG, JPG, GIF, WebP and SVG images can be imported."
 msgstr ""
 
-#: src/ImageImporter.php:273
+#: src/ImageImporter.php:280
 msgid "The SVG could not be read safely."
 msgstr ""
 
@@ -176,48 +176,48 @@ msgid_plural "%d images are not in the Media Library."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/EditModal.js:211
+#: src-js/EditModal.js:213
 #: src-js/ImportModal.js:455
 msgid "Add image files…"
 msgstr ""
 
-#: src-js/EditModal.js:223
+#: src-js/EditModal.js:225
 #: src-js/ImportModal.js:484
 msgid "Cancel"
 msgstr ""
 
-#: src-js/EditModal.js:230
+#: src-js/EditModal.js:232
 msgid "Apply to post"
 msgstr ""
 
-#: src-js/EditModal.js:238
+#: src-js/EditModal.js:240
 msgid "Discard changes?"
 msgstr ""
 
-#: src-js/EditModal.js:246
+#: src-js/EditModal.js:248
 msgid "Your changes to the Markdown have not been applied to the post."
 msgstr ""
 
-#: src-js/EditModal.js:257
+#: src-js/EditModal.js:259
 msgid "Keep editing"
 msgstr ""
 
-#: src-js/EditModal.js:267
+#: src-js/EditModal.js:269
 msgid "Discard changes"
 msgstr ""
 
 #. translators: %s: file name
-#: src-js/files.js:40
+#: src-js/files.js:42
 #, js-format
 msgid "%s is not valid UTF-8 text and was skipped."
 msgstr ""
 
-#: src-js/files.js:79
+#: src-js/files.js:81
 msgid "The archive is too large."
 msgstr ""
 
 #. translators: 1: file name, 2: error message
-#: src-js/files.js:91
+#: src-js/files.js:93
 #, js-format
 msgid "%1$s could not be opened: %2$s"
 msgstr ""

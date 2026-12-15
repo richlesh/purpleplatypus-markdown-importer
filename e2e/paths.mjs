@@ -379,6 +379,69 @@ try {
 		r.report
 	);
 
+	// ---- GIF and WebP ------------------------------------------------------------------------
+	const gifDir = join( work, 'gifwebp' );
+	mkdirSync( gifDir, { recursive: true } );
+	writeFileSync(
+		join( gifDir, 'post.md' ),
+		'# GIF and WebP\n\n![Animated](anim.gif)\n\n![Photo](pic.webp)\n'
+	);
+	writeFileSync(
+		join( gifDir, 'anim.gif' ),
+		variant(
+			Buffer.from(
+				'R0lGODlhBAADAPAAAP8AAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAABAADAAACA4SPVgAh+QQAFAAAACwAAAAABAADAIAAAP8AAAACA4SPVgA7',
+				'base64'
+			),
+			'gif'
+		)
+	);
+	writeFileSync(
+		join( gifDir, 'pic.webp' ),
+		Buffer.from(
+			'UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoDAAIAAgA0JaACdLoB+AADsAD+8MQL/yC5YXXI1/8gP+QH/ID/+PIAAAA=',
+			'base64'
+		)
+	);
+	await newPost();
+	await choose( 'Choose folder…', gifDir );
+	check(
+		( await statusOf( 'anim.gif' ) ) === 'Will be uploaded',
+		'GIF: picked up from the folder'
+	);
+	check(
+		( await statusOf( 'pic.webp' ) ) === 'Will be uploaded',
+		'WebP: picked up from the folder'
+	);
+	r = await finish();
+	check(
+		/2 uploaded|1 uploaded, 1 already/.test( r.report ),
+		'GIF and WebP: both imported',
+		r.report
+	);
+	await page.evaluate(
+		async ( id ) =>
+			wp.apiFetch( {
+				path: `/wp/v2/posts/${ id }`,
+				method: 'POST',
+				data: { status: 'publish' },
+			} ),
+		r.post.id
+	);
+	await page.goto( `${ SITE }/?p=${ r.post.id }` );
+	await page.waitForLoadState( 'load' );
+	const loaded = await page.evaluate( () =>
+		[ ...document.querySelectorAll( '.ppmd-markdown img' ) ].map(
+			( i ) => `${ i.src.split( '.' ).pop() }:${ i.naturalWidth }`
+		)
+	);
+	check(
+		loaded.includes( 'gif:4' ) && loaded.includes( 'webp:3' ),
+		'GIF and WebP: both show on the published page',
+		JSON.stringify( loaded )
+	);
+	await page.goBack();
+
 	// ---- Sizes and captions on the published page --------------------------------------------
 	const sizesMd =
 		'# Sizes\n\n![Alone](pics/s.svg)\n\n![Half](pics/s.svg){width=50%}\n\n' +

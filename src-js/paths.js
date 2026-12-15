@@ -2,7 +2,7 @@
  * Path helpers. normalizeRef() must stay in step with PPMD\Support\ImageRefs::normalize().
  */
 
-export const IMAGE_EXT = /\.(png|jpe?g|svg)$/i;
+export const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg)$/i;
 export const MD_EXT = /\.(md|markdown|txt)$/i;
 export const ARCHIVE_EXT = /\.(zip|textpack)$/i;
 
