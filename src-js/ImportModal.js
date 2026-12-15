@@ -197,6 +197,27 @@ export default function ImportModal() {
 	 */
 	const onAddImages = async ( files ) => {
 		setBusy( true );
+		try {
+			await addImages( files );
+		} catch ( e ) {
+			setAddNotice( {
+				status: 'error',
+				text: sprintf(
+					/* translators: %s: error message */
+					__(
+						'The files could not be added: %s',
+						'purpleplatypus-markdown-importer'
+					),
+					e.message || String( e )
+				),
+				notes: [],
+			} );
+		} finally {
+			setBusy( false );
+		}
+	};
+
+	const addImages = async ( files ) => {
 		const got = await collect( files );
 		const merged = new Map( images );
 		const fresh = [];
@@ -265,7 +286,6 @@ export default function ImportModal() {
 			text,
 			notes,
 		} );
-		setBusy( false );
 	};
 
 	const chooseMd = async ( i ) => {

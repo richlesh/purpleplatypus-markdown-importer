@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,10 @@ Bundled in the plugin:
 
 == Changelog ==
 
+= 1.0.3 =
+* Fixed: choosing several files at once with "Add image files…" (and the other file buttons) could do nothing, because the browser discarded the file picker while its dialog was open. All chosen files are now added.
+* If adding files fails, the import dialog shows an error message instead of doing nothing.
+
 = 1.0.2 =
 * Import dialog: "Add image files…" can be used as often as needed. Each time, the image list shows which images now match and which file each will be uploaded from, a message says how many of the added files match, and added files that match no image are listed. Markdown files in the selection are ignored instead of replacing the import.
 
@@ -157,6 +161,9 @@ Bundled in the plugin:
 * WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Fixes adding several image files at once in the import dialog.
 
 = 1.0.2 =
 Clearer "Add image files…" in the import dialog.

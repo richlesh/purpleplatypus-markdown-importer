@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PurplePlatypus Markdown Importer
  * Description:       Import PurplePlatypus-flavored Markdown files into posts. The Markdown is stored as written, converted to HTML on save, and served from the stored HTML.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 7.2
  * Requires PHP:      8.3
  * Author:            Glowing Cat Software
@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PPMD_VERSION', '1.0.2' );
+define( 'PPMD_VERSION', '1.0.3' );
 define( 'PPMD_FILE', __FILE__ );
 define( 'PPMD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PPMD_URL', plugin_dir_url( __FILE__ ) );

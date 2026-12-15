@@ -403,9 +403,26 @@ try {
 	const addFiles = async ( names ) => {
 		const chooser = page.waitForEvent( 'filechooser' );
 		await page.getByRole( 'button', { name: 'Add image files…' } ).click();
+		// While the dialog is open, the input must stay in the page: a detached one can be
+		// garbage collected, and then a slow multi-file selection is lost.
+		check(
+			await page.evaluate(
+				() =>
+					!! document.querySelector( 'input.ppmd-file-input' )
+						?.isConnected
+			),
+			'Add images: the file input stays attached while the dialog is open'
+		);
 		await (
 			await chooser
 		).setFiles( names.map( ( n ) => join( addDir, 'later', n ) ) );
+		await page.waitForTimeout( 100 );
+		check(
+			! ( await page.evaluate(
+				() => !! document.querySelector( 'input.ppmd-file-input' )
+			) ),
+			'Add images: the file input is removed once files are chosen'
+		);
 		await page.waitForTimeout( 400 );
 	};
 	const unmatchedList = () =>
