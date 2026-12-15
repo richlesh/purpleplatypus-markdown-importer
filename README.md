@@ -6,7 +6,8 @@ A WordPress plugin that imports PurplePlatypus and GitHub-flavored Markdown into
 
 Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Markdown editor for macOS, Windows and Linux, or in any editor that produces GitHub-flavored Markdown. Then import the file from the block editor. The Markdown is kept as written, so you can edit it in WordPress or replace it with a new version of the file later.
 
-![A post made from imported Markdown in the block editor, with the Markdown sidebar](wporg-assets/screenshot-1.png)
+<figure><img src="wporg-assets/screenshot-1.png" alt="Block Editor"
+  width="80%"><figcaption>A post made from imported Markdown in the block<br>editor, with the Markdown sidebar</figcaption></figure>
 
 ## Features
 
@@ -30,9 +31,10 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 - Mermaid diagrams in `mermaid` code blocks
 - Image attributes such as `{width=50%}` or `{height=100}`, captions from the alt text, and rows of images side by side
 
-| Import dialog | Preview dialog |
-| --- | --- |
-| ![The import dialog](wporg-assets/screenshot-2.png) | ![The Preview dialog](wporg-assets/screenshot-4.png) |
+|   |   |
+|---|---|
+| <figure><img src="wporg-assets/screenshot-2.png" alt="Import Dialog" width="100%"><figcaption>Markdown Import Dialog</figcaption></figure> | <figure><img src="wporg-assets/screenshot-3.png" alt="Markdown Editor" width="100%"><figcaption>Markdown Editor with Live Preview</figcaption></figure> |
+| <figure><img src="wporg-assets/screenshot-4.png" alt="Post Preview Dialog" width="100%"><figcaption>Post Preview Dialog</figcaption></figure> | <figure><img src="wporg-assets/screenshot-5.png" alt="Lightbox Image Viewer" width="100%"><figcaption>Lightbox Image Viewer</figcaption></figure> |
 
 ## Requirements
 
