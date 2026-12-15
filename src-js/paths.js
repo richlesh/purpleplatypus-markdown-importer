@@ -63,8 +63,16 @@ export function resolvePath( dir, rel ) {
 	return out.join( '/' );
 }
 
-/** The file the user supplied for an image path in the Markdown, or null. */
-export function matchImage( ref, mdPath, images ) {
+/**
+ * The file the user supplied for an image path in the Markdown, or null.
+ *
+ * @param {string}           ref       Image path as written in the Markdown.
+ * @param {string}           mdPath    Path of the Markdown file.
+ * @param {Map<string,File>} images    Supplied files by path.
+ * @param {Set<File>=}       preferred Files the user added on purpose afterwards: when several
+ *                                     supplied files have the same name, one of these wins.
+ */
+export function matchImage( ref, mdPath, images, preferred ) {
 	if ( ! ref || isRemote( ref ) ) {
 		return null;
 	}
@@ -89,5 +97,11 @@ export function matchImage( ref, mdPath, images ) {
 	const hits = [ ...images ].filter(
 		( [ path ] ) => basename( path ).toLowerCase() === base
 	);
-	return hits.length === 1 ? hits[ 0 ][ 1 ] : null;
+	if ( hits.length === 1 ) {
+		return hits[ 0 ][ 1 ];
+	}
+	const chosen = preferred
+		? hits.filter( ( [ , file ] ) => preferred.has( file ) )
+		: [];
+	return chosen.length ? chosen[ chosen.length - 1 ][ 1 ] : null;
 }

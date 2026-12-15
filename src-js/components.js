@@ -37,7 +37,14 @@ export function ImageTable( { plan } ) {
 						<td>
 							<code>{ p.ref }</code>
 						</td>
-						<td>{ planLabel( p.plan ) }</td>
+						<td>
+							{ planLabel( p.plan ) }
+							{ p.plan === 'upload' && p.file && (
+								<span className="ppmd-plan-file">
+									{ p.file.ppmdPath || p.file.name }
+								</span>
+							) }
+						</td>
 					</tr>
 				) ) }
 			</tbody>

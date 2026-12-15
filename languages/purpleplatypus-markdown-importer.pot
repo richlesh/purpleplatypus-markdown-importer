@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T00:08:48+00:00\n"
-"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.1\n"
+"POT-Creation-Date: 2026-12-15T05:18:27+00:00\n"
+"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/purpleplatypus-markdown-importer\n"
 "X-Domain: purpleplatypus-markdown-importer\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -50,7 +50,7 @@ msgid "Download"
 msgstr ""
 
 #: src/Frontend.php:78
-#: src-js/ImportModal.js:586
+#: src-js/ImportModal.js:708
 msgid "Close"
 msgstr ""
 
@@ -159,9 +159,9 @@ msgid "Markdown source"
 msgstr ""
 
 #: src-js/EditModal.js:178
-#: src-js/ImportModal.js:477
-#: src-js/ImportModal.js:597
-#: src-js/ImportModal.js:608
+#: src-js/ImportModal.js:599
+#: src-js/ImportModal.js:719
+#: src-js/ImportModal.js:730
 #: src-js/PreviewModal.js:29
 #: src-js/PreviewModal.js:44
 #: src-js/Sidebar.js:175
@@ -177,12 +177,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src-js/EditModal.js:213
-#: src-js/ImportModal.js:455
+#: src-js/ImportModal.js:547
 msgid "Add image files…"
 msgstr ""
 
 #: src-js/EditModal.js:225
-#: src-js/ImportModal.js:484
+#: src-js/ImportModal.js:606
 msgid "Cancel"
 msgstr ""
 
@@ -212,12 +212,12 @@ msgstr ""
 msgid "%s is not valid UTF-8 text and was skipped."
 msgstr ""
 
-#: src-js/files.js:81
+#: src-js/files.js:83
 msgid "The archive is too large."
 msgstr ""
 
 #. translators: 1: file name, 2: error message
-#: src-js/files.js:93
+#: src-js/files.js:95
 #, js-format
 msgid "%1$s could not be opened: %2$s"
 msgstr ""
@@ -246,109 +246,137 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-#: src-js/ImportModal.js:163
+#: src-js/ImportModal.js:173
 msgid "No Markdown file was found in the selection."
 msgstr ""
 
+#: src-js/ImportModal.js:225
+msgid "Markdown files in the selection were not used. To import a different Markdown file, close this dialog and import again."
+msgstr ""
+
 #: src-js/ImportModal.js:233
+msgid "No image files were found in the selection."
+msgstr ""
+
+#: src-js/ImportModal.js:239
+msgid "Added 1 image file. It matches an image in the Markdown."
+msgstr ""
+
+#: src-js/ImportModal.js:243
+msgid "Added 1 image file. It does not match any image in the Markdown."
+msgstr ""
+
+#. translators: 1: number of files added (2 or more), 2: how many of them match
+#: src-js/ImportModal.js:250
+#, js-format
+msgid "Added %1$d image file; %2$d of them match images in the Markdown."
+msgid_plural "Added %1$d image files; %2$d of them match images in the Markdown."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/ImportModal.js:325
 msgid "Generating the page…"
 msgstr ""
 
-#: src-js/ImportModal.js:263
+#: src-js/ImportModal.js:355
 msgid "Re-import Markdown"
 msgstr ""
 
-#: src-js/ImportModal.js:267
+#: src-js/ImportModal.js:359
 msgid "Import Markdown"
 msgstr ""
 
-#: src-js/ImportModal.js:286
+#: src-js/ImportModal.js:378
 msgid "Choose a Markdown file. To upload its images as well, choose the folder that contains them, or a ZIP file or TextPack."
 msgstr ""
 
-#: src-js/ImportModal.js:304
+#: src-js/ImportModal.js:396
 msgid "Choose files…"
 msgstr ""
 
-#: src-js/ImportModal.js:316
+#: src-js/ImportModal.js:408
 msgid "Choose folder…"
 msgstr ""
 
-#: src-js/ImportModal.js:325
+#: src-js/ImportModal.js:417
 msgid "This post already has content. Importing replaces it."
 msgstr ""
 
-#: src-js/ImportModal.js:333
+#: src-js/ImportModal.js:425
 msgid "The imported Markdown for this post will be replaced. The previous version stays in the post revisions once you save."
 msgstr ""
 
-#: src-js/ImportModal.js:346
+#: src-js/ImportModal.js:438
 msgid "Markdown file"
 msgstr ""
 
-#: src-js/ImportModal.js:376
+#: src-js/ImportModal.js:468
 msgid "Leave out the first heading when it repeats the post title"
 msgstr ""
 
-#: src-js/ImportModal.js:380
+#: src-js/ImportModal.js:472
 msgid "Most themes show the title above the page. Only a level-1 heading at the very start that has the same text as the title is left out. The Markdown itself is not changed."
 msgstr ""
 
-#: src-js/ImportModal.js:390
+#: src-js/ImportModal.js:482
 msgid "Front matter"
 msgstr ""
 
-#: src-js/ImportModal.js:396
+#: src-js/ImportModal.js:488
 msgid "Choose which values to copy into the post."
 msgstr ""
 
-#: src-js/ImportModal.js:413
+#: src-js/ImportModal.js:505
 msgid "This replaces the current value."
 msgstr ""
 
-#: src-js/ImportModal.js:426
+#: src-js/ImportModal.js:518
 msgid "Images"
 msgstr ""
 
 #. translators: %d: number of images
-#: src-js/ImportModal.js:433
+#: src-js/ImportModal.js:525
 #, js-format
 msgid "%d image was not found among the files you chose. It stays as written in the Markdown."
 msgid_plural "%d images were not found among the files you chose. They stay as written in the Markdown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/ImportModal.js:463
+#: src-js/ImportModal.js:555
 msgid "Download images linked from other websites"
 msgstr ""
 
-#: src-js/ImportModal.js:495
+#: src-js/ImportModal.js:577
+msgid "Added files that do not match any image in the Markdown (they will not be uploaded):"
+msgstr ""
+
+#: src-js/ImportModal.js:617
 msgid "Replace and import"
 msgstr ""
 
-#: src-js/ImportModal.js:499
+#: src-js/ImportModal.js:621
 msgid "Import"
 msgstr ""
 
-#: src-js/ImportModal.js:513
+#: src-js/ImportModal.js:635
 msgid "Working…"
 msgstr ""
 
-#: src-js/ImportModal.js:524
+#: src-js/ImportModal.js:646
 msgid "The Markdown is in the editor. Review the post, then save it to keep the import."
 msgstr ""
 
 #. translators: 1: uploaded count, 2: reused count
-#: src-js/ImportModal.js:532
+#: src-js/ImportModal.js:654
 #, js-format
 msgid "Images: %1$d uploaded, %2$d already in the Media Library."
 msgstr ""
 
-#: src-js/ImportModal.js:543
+#: src-js/ImportModal.js:665
 msgid "These images could not be imported:"
 msgstr ""
 
-#: src-js/ImportModal.js:560
+#: src-js/ImportModal.js:682
 msgid "These images were not found:"
 msgstr ""
 
@@ -422,28 +450,28 @@ msgstr ""
 msgid "Get PurplePlatypus"
 msgstr ""
 
-#: src-js/sync.js:38
+#: src-js/sync.js:39
 msgid "Will be uploaded"
 msgstr ""
 
-#: src-js/sync.js:40
+#: src-js/sync.js:41
 msgid "Will be downloaded"
 msgstr ""
 
-#: src-js/sync.js:45
+#: src-js/sync.js:46
 msgid "Already in the Media Library"
 msgstr ""
 
-#: src-js/sync.js:50
+#: src-js/sync.js:51
 msgid "Left as it is"
 msgstr ""
 
-#: src-js/sync.js:52
+#: src-js/sync.js:53
 msgid "File not found"
 msgstr ""
 
 #. translators: 1: number, 2: total, 3: image path
-#: src-js/sync.js:80
+#: src-js/sync.js:81
 #, js-format
 msgid "Image %1$d of %2$d: %3$s"
 msgstr ""

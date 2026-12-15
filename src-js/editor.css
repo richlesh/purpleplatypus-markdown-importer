@@ -66,6 +66,18 @@
 	word-break: break-all;
 }
 
+.ppmd-unmatched ul {
+	margin: 4px 0 12px 20px;
+	list-style: disc;
+}
+
+.ppmd-plan-file {
+	display: block;
+	color: #757575;
+	font-size: 12px;
+	word-break: break-all;
+}
+
 .ppmd-plan-missing td:last-child {
 	color: #b32d2e;
 	font-weight: 600;

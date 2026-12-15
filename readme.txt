@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,9 @@ Bundled in the plugin:
 
 == Changelog ==
 
+= 1.0.2 =
+* Import dialog: "Add image files…" can be used as often as needed. Each time, the image list shows which images now match and which file each will be uploaded from, a message says how many of the added files match, and added files that match no image are listed. Markdown files in the selection are ignored instead of replacing the import.
+
 = 1.0.1 =
 * GIF (including animated GIFs) and WebP images can be imported, in addition to PNG, JPG and SVG.
 
@@ -154,6 +157,9 @@ Bundled in the plugin:
 * WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Clearer "Add image files…" in the import dialog.
 
 = 1.0.1 =
 Adds GIF and WebP images.

@@ -47,7 +47,9 @@ export async function collect( fileList ) {
 		}
 	};
 	const addImage = ( path, file ) => {
-		images.set( cleanPath( path ), file );
+		// Remembered on the file, so the import dialog can say which file an image comes from.
+		file.ppmdPath = cleanPath( path );
+		images.set( file.ppmdPath, file );
 	};
 
 	for ( const file of Array.from( fileList ) ) {

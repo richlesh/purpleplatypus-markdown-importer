@@ -83,6 +83,9 @@ export default function ImportModal() {
 	const [ mdIndex, setMdIndex ] = useState( 0 );
 	const [ analysis, setAnalysis ] = useState( null );
 	const [ images, setImages ] = useState( new Map() );
+	// Files added with "Add image files…", as { path, file }, in the order they were added.
+	const [ added, setAdded ] = useState( [] );
+	const [ addNotice, setAddNotice ] = useState( null );
 	const [ fetchRemote, setFetchRemote ] = useState( true );
 	const [ dropTitle, setDropTitle ] = useState( current.dropTitle );
 	const [ use, setUse ] = useState( {} );
@@ -93,13 +96,28 @@ export default function ImportModal() {
 	const [ preview, setPreview ] = useState( null );
 
 	const md = pack ? pack.markdowns[ mdIndex ] : null;
+	const addedFiles = useMemo(
+		() => new Set( added.map( ( a ) => a.file ) ),
+		[ added ]
+	);
 	const plan = useMemo(
 		() =>
 			analysis && md
-				? planImages( analysis.images, md.path, images, fetchRemote )
+				? planImages(
+						analysis.images,
+						md.path,
+						images,
+						fetchRemote,
+						addedFiles
+				  )
 				: [],
-		[ analysis, md, images, fetchRemote ]
+		[ analysis, md, images, fetchRemote, addedFiles ]
 	);
+	// Added files that no image in the Markdown uses.
+	const unmatched = useMemo( () => {
+		const used = new Set( plan.map( ( p ) => p.file ).filter( Boolean ) );
+		return added.filter( ( a ) => ! used.has( a.file ) );
+	}, [ added, plan ] );
 
 	const isEmpty = ( field ) => {
 		switch ( field ) {
@@ -149,14 +167,6 @@ export default function ImportModal() {
 		setBusy( true );
 		setError( '' );
 		const got = await collect( files );
-		// Adding images to something already loaded keeps the Markdown.
-		if ( pack && ! got.markdowns.length ) {
-			const merged = new Map( images );
-			got.images.forEach( ( f, p ) => merged.set( p, f ) );
-			setImages( merged );
-			setBusy( false );
-			return;
-		}
 		if ( ! got.markdowns.length ) {
 			setError(
 				[
@@ -172,8 +182,90 @@ export default function ImportModal() {
 		}
 		setPack( got );
 		setImages( got.images );
+		setAdded( [] );
+		setAddNotice( null );
 		setMdIndex( 0 );
 		await analyse( got, 0 );
+	};
+
+	/**
+	 * "Add image files…": add images to the import, as often as needed. Only images are taken,
+	 * also from ZIP files and TextPacks; a Markdown file in the selection does not replace the
+	 * one being imported.
+	 *
+	 * @param {File[]} files Chosen files.
+	 */
+	const onAddImages = async ( files ) => {
+		setBusy( true );
+		const got = await collect( files );
+		const merged = new Map( images );
+		const fresh = [];
+		got.images.forEach( ( file, path ) => {
+			merged.set( path, file );
+			fresh.push( { path, file } );
+		} );
+		const nextAdded = [
+			...added.filter( ( a ) => ! got.images.has( a.path ) ),
+			...fresh,
+		];
+		const nextPlan = planImages(
+			analysis.images,
+			md.path,
+			merged,
+			fetchRemote,
+			new Set( nextAdded.map( ( a ) => a.file ) )
+		);
+		const used = new Set( nextPlan.map( ( p ) => p.file ) );
+		const matched = fresh.filter( ( a ) => used.has( a.file ) ).length;
+		setImages( merged );
+		setAdded( nextAdded );
+		const notes = [ ...got.notes ];
+		if ( got.markdowns.length ) {
+			notes.push(
+				__(
+					'Markdown files in the selection were not used. To import a different Markdown file, close this dialog and import again.',
+					'purpleplatypus-markdown-importer'
+				)
+			);
+		}
+		let text;
+		if ( ! fresh.length ) {
+			text = __(
+				'No image files were found in the selection.',
+				'purpleplatypus-markdown-importer'
+			);
+		} else if ( fresh.length === 1 ) {
+			text = matched
+				? __(
+						'Added 1 image file. It matches an image in the Markdown.',
+						'purpleplatypus-markdown-importer'
+				  )
+				: __(
+						'Added 1 image file. It does not match any image in the Markdown.',
+						'purpleplatypus-markdown-importer'
+				  );
+		} else {
+			text = sprintf(
+				/* translators: 1: number of files added (2 or more), 2: how many of them match */
+				_n(
+					'Added %1$d image file; %2$d of them match images in the Markdown.',
+					'Added %1$d image files; %2$d of them match images in the Markdown.',
+					fresh.length,
+					'purpleplatypus-markdown-importer'
+				),
+				fresh.length,
+				matched
+			);
+		}
+		setAddNotice( {
+			status:
+				fresh.length && matched === fresh.length
+					? 'success'
+					: 'warning',
+			text,
+			notes,
+		} );
+		setBusy( false );
 	};
 
 	const chooseMd = async ( i ) => {
@@ -448,7 +540,7 @@ export default function ImportModal() {
 									{
 										accept: '.png,.jpg,.jpeg,.gif,.webp,.svg,.zip,.textpack',
 									},
-									onFiles
+									onAddImages
 								)
 							}
 						>
@@ -467,6 +559,36 @@ export default function ImportModal() {
 							__nextHasNoMarginBottom
 						/>
 					</div>
+					{ addNotice && (
+						<Notice
+							status={ addNotice.status }
+							onRemove={ () => setAddNotice( null ) }
+						>
+							{ addNotice.text }
+							{ addNotice.notes.map( ( n ) => (
+								<p key={ n }>{ n }</p>
+							) ) }
+						</Notice>
+					) }
+					{ unmatched.length > 0 && (
+						<div className="ppmd-unmatched">
+							<p>
+								<strong>
+									{ __(
+										'Added files that do not match any image in the Markdown (they will not be uploaded):',
+										'purpleplatypus-markdown-importer'
+									) }
+								</strong>
+							</p>
+							<ul>
+								{ unmatched.map( ( a ) => (
+									<li key={ a.path }>
+										<code>{ a.path }</code>
+									</li>
+								) ) }
+							</ul>
+						</div>
+					) }
 
 					<div className="ppmd-footer">
 						<Button

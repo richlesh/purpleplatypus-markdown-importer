@@ -125,16 +125,18 @@ const choose = async ( button, files ) => {
 };
 
 const rows = async () =>
-	page
-		.locator( '.ppmd-table tbody tr' )
-		.evaluateAll( ( trs ) =>
-			trs.map( ( tr ) => [
-				tr.cells[ 0 ].innerText,
-				tr.cells[ 1 ].innerText,
-			] )
-		);
+	page.locator( '.ppmd-table tbody tr' ).evaluateAll( ( trs ) =>
+		trs.map( ( tr ) => [
+			tr.cells[ 0 ].innerText,
+			// The status, without the name of the file it comes from.
+			tr.cells[ 1 ].firstChild.textContent.trim(),
+			tr.cells[ 1 ].querySelector( '.ppmd-plan-file' )?.innerText || '',
+		] )
+	);
 const statusOf = async ( ref ) =>
 	( await rows() ).find( ( r ) => r[ 0 ] === ref )?.[ 1 ];
+const fileOf = async ( ref ) =>
+	( await rows() ).find( ( r ) => r[ 0 ] === ref )?.[ 2 ];
 
 const finish = async () => {
 	await page
@@ -377,6 +379,130 @@ try {
 		/0 uploaded, 3 already/.test( r.report ),
 		'Folder: re-import reuses all three images',
 		r.report
+	);
+
+	// ---- Add image files…, more than once ----------------------------------------------------
+	const addDir = join( work, 'adding' );
+	mkdirSync( join( addDir, 'later' ), { recursive: true } );
+	writeFileSync(
+		join( addDir, 'post.md' ),
+		'# Adding Images\n\n![One](pics/one.png)\n\n![Two](pics/two.svg)\n'
+	);
+	writeFileSync( join( addDir, 'later', 'one.png' ), png( 'add-one' ) );
+	writeFileSync( join( addDir, 'later', 'stray.png' ), png( 'add-stray' ) );
+	writeFileSync( join( addDir, 'later', 'two.svg' ), svg( 'add-two' ) );
+	writeFileSync( join( addDir, 'later', 'other.md' ), '# Not this one\n' );
+	await newPost();
+	await choose( 'Choose files…', join( addDir, 'post.md' ) );
+	check(
+		( await statusOf( 'pics/one.png' ) ) === 'File not found' &&
+			( await statusOf( 'pics/two.svg' ) ) === 'File not found',
+		'Add images: both images start as not found'
+	);
+
+	const addFiles = async ( names ) => {
+		const chooser = page.waitForEvent( 'filechooser' );
+		await page.getByRole( 'button', { name: 'Add image files…' } ).click();
+		await (
+			await chooser
+		).setFiles( names.map( ( n ) => join( addDir, 'later', n ) ) );
+		await page.waitForTimeout( 400 );
+	};
+	const unmatchedList = () =>
+		page.locator( '.ppmd-unmatched li' ).allInnerTexts();
+
+	// First click: one match and one that matches nothing, plus a Markdown file that must be ignored.
+	await addFiles( [ 'one.png', 'stray.png', 'other.md' ] );
+	check(
+		( await statusOf( 'pics/one.png' ) ) === 'Will be uploaded',
+		'Add images: a matching file updates the status',
+		await statusOf( 'pics/one.png' )
+	);
+	check(
+		( await fileOf( 'pics/one.png' ) ) === 'one.png',
+		'Add images: the table names the file it will upload'
+	);
+	check(
+		( await statusOf( 'pics/two.svg' ) ) === 'File not found',
+		'Add images: the other image is still not found'
+	);
+	check(
+		JSON.stringify( await unmatchedList() ) ===
+			JSON.stringify( [ 'stray.png' ] ),
+		'Add images: a file that matches nothing is listed',
+		JSON.stringify( await unmatchedList() )
+	);
+	const notice1 = await page
+		.locator( '.ppmd-review .components-notice' )
+		.last()
+		.innerText();
+	check(
+		/Added 2 image files; 1 of them match/.test( notice1 ) &&
+			/Markdown files in the selection were not used/.test( notice1 ),
+		'Add images: the message counts matches and says the Markdown file was not used',
+		notice1
+	);
+	check(
+		( await page.locator( '.ppmd-review strong' ).first().innerText() ) ===
+			'post.md',
+		'Add images: the Markdown being imported is unchanged'
+	);
+	check(
+		/1 image was not found/.test(
+			await page.locator( '.ppmd-review' ).innerText()
+		),
+		'Add images: the not-found warning counts one image now'
+	);
+
+	// Second click: the remaining image.
+	await addFiles( [ 'two.svg' ] );
+	check(
+		( await statusOf( 'pics/two.svg' ) ) === 'Will be uploaded',
+		'Add images: clicking again adds more files'
+	);
+	check(
+		/Added 1 image file\. It matches an image in the Markdown\./.test(
+			await page
+				.locator( '.ppmd-review .components-notice' )
+				.last()
+				.innerText()
+		),
+		'Add images: the message for a single file reads naturally'
+	);
+	check(
+		( await statusOf( 'pics/one.png' ) ) === 'Will be uploaded',
+		'Add images: earlier files stay'
+	);
+	check(
+		JSON.stringify( await unmatchedList() ) ===
+			JSON.stringify( [ 'stray.png' ] ),
+		'Add images: the unmatched list is kept'
+	);
+	check(
+		! /was not found|were not found/.test(
+			await page.locator( '.ppmd-review' ).innerText()
+		),
+		'Add images: no not-found warning once all match'
+	);
+	await shot( 'p6-add-images' );
+
+	r = await finish();
+	check(
+		/2 uploaded/.test( r.report ),
+		'Add images: both added images are uploaded, the stray one is not',
+		r.report
+	);
+	check(
+		( await page.evaluate(
+			async ( id ) =>
+				(
+					await wp.apiFetch( {
+						path: `/wp/v2/media?parent=${ id }&per_page=50`,
+					} )
+				).length,
+			r.post.id
+		) ) === 2,
+		'Add images: two Media Library items'
 	);
 
 	// ---- GIF and WebP ------------------------------------------------------------------------

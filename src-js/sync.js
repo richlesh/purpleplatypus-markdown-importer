@@ -9,13 +9,14 @@ import { isRemote, matchImage, normalizeRef } from './paths';
  * @param {string}              mdPath Path of the Markdown file, to resolve relative image paths.
  * @param {Map<string,File>}    images Files the user supplied.
  * @param {boolean}             remote Whether remote images will be downloaded.
+ * @param {Set<File>=}          preferred Files added with Add image files (see matchImage()).
  * @return {Object[]} The same entries with `file` and `plan`: upload | download | library | link | missing.
  */
-export function planImages( refs, mdPath, images, remote ) {
+export function planImages( refs, mdPath, images, remote, preferred ) {
 	return refs.map( ( r ) => {
 		const file = isRemote( r.ref )
 			? null
-			: matchImage( r.ref, mdPath, images );
+			: matchImage( r.ref, mdPath, images, preferred );
 		let plan;
 		if ( file ) {
 			plan = 'upload';
