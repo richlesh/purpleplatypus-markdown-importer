@@ -1,0 +1,118 @@
+name: Release
+
+# Run from the Actions tab (Run workflow), on the branch to release. Builds the plugin zip,
+# tags the commit with the version and publishes a GitHub release marked as the latest.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, tag and release, for example 1.0.3 (must match the plugin header)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the version format
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Version '$VERSION' is not like 1.0.3"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the version matches the files
+        run: |
+          header=$(sed -n 's/^ \* Version: *//p' purpleplatypus-markdown-importer.php)
+          const=$(sed -n "s/^define( 'PPMD_VERSION', '\(.*\)' );/\1/p" purpleplatypus-markdown-importer.php)
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+          pkg=$(jq -r .version package.json)
+          status=0
+          for pair in "plugin header=$header" "PPMD_VERSION=$const" "readme.txt Stable tag=$stable" "package.json=$pkg"; do
+            if [ "${pair#*=}" != "$VERSION" ]; then
+              echo "::error::${pair%%=*} is '${pair#*=}', not $VERSION"
+              status=1
+            fi
+          done
+          grep -qx "= $VERSION =" readme.txt || { echo "::error::readme.txt has no changelog entry for $VERSION"; status=1; }
+          exit $status
+
+      - name: Check the tag and release
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "::error::A release for $VERSION already exists"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            tagged=$(git rev-list -n 1 "$VERSION")
+            if [ "$tagged" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::Tag $VERSION exists on $tagged, not on the commit being released ($(git rev-parse HEAD))"
+              exit 1
+            fi
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Build the zip
+        run: ./bin/build-zip.sh
+
+      - name: Check the zip
+        run: |
+          zip="dist/purpleplatypus-markdown-importer-${VERSION}.zip"
+          test -f "$zip"
+          unzip -l "$zip" | grep -q 'purpleplatypus-markdown-importer/build/'
+          unzip -l "$zip" | grep -q 'purpleplatypus-markdown-importer/vendor-prefixed/'
+
+      - name: Write the release notes
+        run: |
+          zip="purpleplatypus-markdown-importer-${VERSION}.zip"
+          {
+            echo "WordPress plugin that imports PurplePlatypus and GitHub-flavored Markdown into posts and pages, with images, math, Mermaid diagrams and code highlighting."
+            echo
+            echo "**Requires** WordPress 7.2 or newer and PHP 8.3 or newer."
+            echo
+            echo "### Install"
+            echo "Download \`$zip\` below, then in WordPress go to **Plugins → Add New Plugin → Upload Plugin**, choose the zip and activate it. To update an existing install, upload it the same way and choose **Replace current with uploaded**."
+            echo
+            echo "### What's new in $VERSION"
+            # The changelog entry for this version in readme.txt, without the heading.
+            awk -v h="= $VERSION =" '
+              $0 == h { on = 1; next }
+              on && /^= / { exit }
+              on && /^== / { exit }
+              on { print }
+            ' readme.txt | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' | sed '/./,$!d' | sed 's/^\* /- /'
+            echo
+            echo "Write your Markdown in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Markdown editor for macOS, Windows and Linux."
+          } > notes.md
+          cat notes.md
+
+      - name: Create the tag and release
+        run: |
+          gh release create "$VERSION" "dist/purpleplatypus-markdown-importer-${VERSION}.zip" \
+            --title "PurplePlatypus Markdown Importer $VERSION" \
+            --notes-file notes.md \
+            --target "$(git rev-parse HEAD)" \
+            --latest
