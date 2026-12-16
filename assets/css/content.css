@@ -141,3 +141,15 @@
 .ppmd-markdown .footnotes {
 	font-size: 0.9em;
 }
+
+.ppmd-markdown h1,
+.ppmd-markdown h2,
+.ppmd-markdown h3,
+.ppmd-markdown h4,
+.ppmd-markdown h5,
+.ppmd-markdown h6 {
+	font-weight: bold;
+	margin: 0.5em 0;
+	line-height: 1.1em;
+}
+
