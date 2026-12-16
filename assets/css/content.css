@@ -153,3 +153,27 @@
 	line-height: 1.1;
 }
 
+.ppmd-markdown h1 {
+	font-size: 2em;
+}
+
+.ppmd-markdown h2 {
+	font-size: 1.8em;
+}
+
+.ppmd-markdown h3 {
+	font-size: 1.6em;
+}
+
+.ppmd-markdown h4 {
+	font-size: 1.4em;
+}
+
+.ppmd-markdown h5 {
+	font-size: 1.2em;
+}
+
+.ppmd-markdown h6 {
+	font-size: 1em;
+}
+
