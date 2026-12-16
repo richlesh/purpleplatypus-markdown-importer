@@ -60,7 +60,9 @@ export async function collect( fileList ) {
 	};
 
 	for ( const file of Array.from( fileList ) ) {
-		const path = file.webkitRelativePath || file.name;
+		// Dropped files carry their path in ppmdRelativePath (see filesFromEntries()).
+		const path =
+			file.ppmdRelativePath || file.webkitRelativePath || file.name;
 		if ( /(^|\/)(__MACOSX\/|\._|\.DS_Store)/.test( path ) ) {
 			continue;
 		}
@@ -198,4 +200,62 @@ export function withinProject( root, path ) {
 /** The path stored for a collected Markdown file: project folder name, then path within it. */
 export function storedPath( root, path ) {
 	return joinPrefix( root.prefix, withinProject( root, path ) );
+}
+
+/**
+ * What was dropped, read while the drop event runs: the browser empties the DataTransfer as
+ * soon as the handler returns, so call this first and await filesFromEntries() afterwards.
+ *
+ * @param {DataTransfer} dataTransfer From the drop event.
+ * @return {{entries: Object[], files: File[]}} File system entries (for folders) and plain files.
+ */
+export function readDrop( dataTransfer ) {
+	const entries = Array.from( dataTransfer?.items || [] )
+		.filter( ( item ) => item.kind === 'file' )
+		.map( ( item ) =>
+			item.webkitGetAsEntry ? item.webkitGetAsEntry() : null
+		)
+		.filter( Boolean );
+	return { entries, files: Array.from( dataTransfer?.files || [] ) };
+}
+
+/**
+ * The files in dropped folders and files, each with its path from the dropped item down (in
+ * ppmdRelativePath, which collect() reads), as a chosen folder would give them.
+ *
+ * @param {{entries: Object[], files: File[]}} drop Result of readDrop().
+ * @return {Promise<File[]>} Files.
+ */
+export async function filesFromEntries( { entries, files } ) {
+	if ( ! entries.length ) {
+		return files;
+	}
+	const out = [];
+	const walk = async ( entry ) => {
+		if ( entry.isFile ) {
+			const file = await new Promise( ( resolve, reject ) =>
+				entry.file( resolve, reject )
+			);
+			file.ppmdRelativePath = cleanPath( entry.fullPath || file.name );
+			out.push( file );
+		} else if ( entry.isDirectory ) {
+			const reader = entry.createReader();
+			// readEntries() returns the folder's contents in batches, then an empty list.
+			for (;;) {
+				const batch = await new Promise( ( resolve, reject ) =>
+					reader.readEntries( resolve, reject )
+				);
+				if ( ! batch.length ) {
+					break;
+				}
+				for ( const child of batch ) {
+					await walk( child );
+				}
+			}
+		}
+	};
+	for ( const entry of entries ) {
+		await walk( entry );
+	}
+	return out;
 }

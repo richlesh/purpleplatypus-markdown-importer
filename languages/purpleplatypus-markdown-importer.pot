@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T02:09:19+00:00\n"
-"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.4\n"
+"POT-Creation-Date: 2026-12-16T02:40:58+00:00\n"
+"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/purpleplatypus_markdown_importer\n"
 "X-Domain: purpleplatypus-markdown-importer\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -178,147 +178,155 @@ msgstr ""
 msgid "Content generated from imported Markdown. Edit the Markdown to change it."
 msgstr ""
 
-#: src-js/BulkApp.js:87
-#: src-js/BulkApp.js:717
+#: src-js/BulkApp.js:93
+#: src-js/BulkApp.js:791
 #: src-js/LinkTable.js:106
 msgid "(no title)"
 msgstr ""
 
-#: src-js/BulkApp.js:196
+#: src-js/BulkApp.js:218
 #: src-js/ImportModal.js:188
 msgid "No Markdown file was found in the selection."
 msgstr ""
 
 #. translators: 1: number, 2: total, 3: file path
-#: src-js/BulkApp.js:250
+#: src-js/BulkApp.js:293
 #, js-format
 msgid "File %1$d of %2$d: %3$s"
 msgstr ""
 
-#: src-js/BulkApp.js:313
+#: src-js/BulkApp.js:356
 msgid "Linking the pages…"
 msgstr ""
 
-#: src-js/BulkApp.js:348
+#: src-js/BulkApp.js:391
 msgid "Created as a draft"
 msgstr ""
 
-#: src-js/BulkApp.js:353
+#: src-js/BulkApp.js:396
 msgid "Updated"
 msgstr ""
 
-#: src-js/BulkApp.js:355
+#: src-js/BulkApp.js:398
 msgid "Skipped"
 msgstr ""
 
-#: src-js/BulkApp.js:375
+#: src-js/BulkApp.js:418
 msgid "Import several Markdown files at once. Each file becomes a draft post or page. Links from one file to another are filled in with the address of the page made from that file."
 msgstr ""
 
-#: src-js/BulkApp.js:381
-msgid "Choose the folder that contains the files and their images, or a ZIP file or TextPack. You can also choose several files."
+#: src-js/BulkApp.js:442
+msgid "Drop the project folder here"
 msgstr ""
 
-#: src-js/BulkApp.js:394
+#: src-js/BulkApp.js:448
+msgid "Drag the folder that contains the Markdown files and their images from the Finder or File Explorer. A ZIP file, a TextPack or several files work too."
+msgstr ""
+
+#: src-js/BulkApp.js:456
+msgid "Or choose them. If the folder button does not let you choose a folder in your browser (DuckDuckGo, for one), drop the folder here instead, or choose a ZIP file."
+msgstr ""
+
+#: src-js/BulkApp.js:469
 msgid "Choose a folder…"
 msgstr ""
 
-#: src-js/BulkApp.js:411
+#: src-js/BulkApp.js:486
 msgid "Choose files or a ZIP…"
 msgstr ""
 
-#: src-js/BulkApp.js:434
+#: src-js/BulkApp.js:508
 msgid "Project folder"
 msgstr ""
 
-#: src-js/BulkApp.js:446
+#: src-js/BulkApp.js:520
 msgid "Starts the path stored for each file, so files with the same name in different projects stay apart. A file matches the post imported before from the same path. If you renamed the folder since then, type its old name."
 msgstr ""
 
-#: src-js/BulkApp.js:479
-#: src-js/BulkApp.js:687
+#: src-js/BulkApp.js:553
+#: src-js/BulkApp.js:761
 msgid "File"
 msgstr ""
 
-#: src-js/BulkApp.js:487
+#: src-js/BulkApp.js:561
 #: src-js/ImportModal.js:26
 msgid "Slug"
 msgstr ""
 
-#: src-js/BulkApp.js:493
+#: src-js/BulkApp.js:567
 msgid "Matches a post or page already imported"
 msgstr ""
 
 #. translators: 1: title of a post, 2: its type (post or page), 3: its status
-#: src-js/BulkApp.js:532
+#: src-js/BulkApp.js:606
 #, js-format
 msgid "“%1$s” (%2$s, %3$s)"
 msgstr ""
 
-#: src-js/BulkApp.js:552
+#: src-js/BulkApp.js:626
 msgid "Replace its Markdown (unchecked: skip this file)"
 msgstr ""
 
-#: src-js/BulkApp.js:560
+#: src-js/BulkApp.js:634
 msgid "No, a new draft is created"
 msgstr ""
 
-#: src-js/BulkApp.js:575
+#: src-js/BulkApp.js:649
 msgid "Create new files as"
 msgstr ""
 
-#: src-js/BulkApp.js:588
+#: src-js/BulkApp.js:662
 #: src-js/ImportModal.js:666
 msgid "Download images linked from other websites"
 msgstr ""
 
 #. translators: %d: number of images
-#: src-js/BulkApp.js:598
+#: src-js/BulkApp.js:672
 #, js-format
 msgid "%d image file was found."
 msgid_plural "%d image files were found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/BulkApp.js:609
+#: src-js/BulkApp.js:683
 msgid "Start over"
 msgstr ""
 
 #. translators: %d: number of files
-#: src-js/BulkApp.js:622
+#: src-js/BulkApp.js:696
 #, js-format
 msgid "Import %d file"
 msgid_plural "Import %d files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/BulkApp.js:640
+#: src-js/BulkApp.js:714
 #: src-js/ImportModal.js:786
 msgid "Working…"
 msgstr ""
 
 #. translators: %d: number of posts
-#: src-js/BulkApp.js:653
+#: src-js/BulkApp.js:727
 #, js-format
 msgid "%d file was imported."
 msgid_plural "%d files were imported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/BulkApp.js:669
+#: src-js/BulkApp.js:743
 msgid "These files could not be imported:"
 msgstr ""
 
-#: src-js/BulkApp.js:693
+#: src-js/BulkApp.js:767
 msgid "Post"
 msgstr ""
 
-#: src-js/BulkApp.js:699
+#: src-js/BulkApp.js:773
 msgid "Result"
 msgstr ""
 
 #. translators: %d: number of links
-#: src-js/BulkApp.js:729
+#: src-js/BulkApp.js:803
 #, js-format
 msgid "%d link matches no file"
 msgid_plural "%d links match no file"
@@ -326,31 +334,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: uploaded count, 2: reused count
-#: src-js/BulkApp.js:748
+#: src-js/BulkApp.js:822
 #: src-js/ImportModal.js:805
 #, js-format
 msgid "Images: %1$d uploaded, %2$d already in the Media Library."
 msgstr ""
 
-#: src-js/BulkApp.js:759
+#: src-js/BulkApp.js:833
 #: src-js/ImportModal.js:816
 msgid "These images could not be imported:"
 msgstr ""
 
-#: src-js/BulkApp.js:777
+#: src-js/BulkApp.js:851
 #: src-js/ImportModal.js:833
 msgid "These images were not found:"
 msgstr ""
 
-#: src-js/BulkApp.js:807
+#: src-js/BulkApp.js:881
 msgid "Links that match no file"
 msgstr ""
 
-#: src-js/BulkApp.js:813
+#: src-js/BulkApp.js:887
 msgid "These links stay as written. Choose a post or page of the site for each, or import the file they point to later: the links are filled in then."
 msgstr ""
 
-#: src-js/BulkApp.js:826
+#: src-js/BulkApp.js:900
 msgid "Import more files"
 msgstr ""
 
@@ -435,12 +443,12 @@ msgstr ""
 msgid "%s is not valid UTF-8 text and was skipped."
 msgstr ""
 
-#: src-js/files.js:90
+#: src-js/files.js:92
 msgid "The archive is too large."
 msgstr ""
 
 #. translators: 1: file name, 2: error message
-#: src-js/files.js:102
+#: src-js/files.js:104
 #, js-format
 msgid "%1$s could not be opened: %2$s"
 msgstr ""

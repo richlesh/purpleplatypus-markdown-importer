@@ -79,6 +79,35 @@ try {
 	await page.goto( `${ SITE }/wp-admin/tools.php?page=ppmd-bulk-import` );
 	await page.waitForSelector( '.ppmd-bulk-app' );
 
+	// Drop files on the drop area (a synthetic drop carries plain files, no folder entries).
+	await page.waitForSelector( '.ppmd-drop' );
+	const transfer = await page.evaluateHandle( () => {
+		const dt = new window.DataTransfer();
+		dt.items.add(
+			new window.File( [ '# Dropped\n' ], 'dropped.md', {
+				type: 'text/markdown',
+			} )
+		);
+		return dt;
+	} );
+	await page.dispatchEvent( '.ppmd-drop', 'dragover', {
+		dataTransfer: transfer,
+	} );
+	check(
+		( await page.locator( '.ppmd-drop.is-dragging' ).count() ) === 1,
+		'the drop area lights up while dragging'
+	);
+	await page.dispatchEvent( '.ppmd-drop', 'drop', {
+		dataTransfer: transfer,
+	} );
+	await page.waitForSelector( 'text=/Import 1 file/' );
+	check(
+		( await page.locator( 'label', { hasText: 'dropped.md' } ).count() ) ===
+			1,
+		'a dropped file is listed for import'
+	);
+	await page.click( 'text=Start over' );
+
 	const chooser = page.waitForEvent( 'filechooser' );
 	await page.click( 'text=Choose a folder…' );
 	await ( await chooser ).setFiles( root );

@@ -1,5 +1,5 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import {
 	Button,
 	CheckboxControl,
@@ -11,7 +11,13 @@ import {
 import { chooseLink, finishImport, importFile, planImport } from './api';
 import { pickFiles } from './components';
 import { cfg } from './config';
-import { collect, projectRoot, withinProject } from './files';
+import {
+	collect,
+	filesFromEntries,
+	projectRoot,
+	readDrop,
+	withinProject,
+} from './files';
 import LinkTable from './LinkTable';
 import { cleanPrefix, joinPrefix } from './paths';
 import { planImages, syncImages } from './sync';
@@ -120,6 +126,22 @@ export default function BulkApp() {
 	const [ error, setError ] = useState( '' );
 	const [ progress, setProgress ] = useState( '' );
 	const [ report, setReport ] = useState( null );
+	const [ dragging, setDragging ] = useState( false );
+
+	// A file dropped next to the drop area would otherwise be opened by the browser, leaving the page.
+	useEffect( () => {
+		const stop = ( e ) => {
+			if ( e.dataTransfer?.types?.includes( 'Files' ) ) {
+				e.preventDefault();
+			}
+		};
+		window.addEventListener( 'dragover', stop );
+		window.addEventListener( 'drop', stop );
+		return () => {
+			window.removeEventListener( 'dragover', stop );
+			window.removeEventListener( 'drop', stop );
+		};
+	}, [] );
 
 	const chosen = useMemo(
 		() =>
@@ -218,6 +240,27 @@ export default function BulkApp() {
 		} finally {
 			setBusy( false );
 		}
+	};
+
+	/** A folder, ZIP file or files were dropped on the page. */
+	const onDrop = async ( event ) => {
+		event.preventDefault();
+		setDragging( false );
+		if ( busy ) {
+			return;
+		}
+		// Read the drop before the first await: the browser empties it after this handler.
+		const drop = readDrop( event.dataTransfer );
+		setBusy( true );
+		let files;
+		try {
+			files = await filesFromEntries( drop );
+		} catch ( e ) {
+			setError( e.message || String( e ) );
+			setBusy( false );
+			return;
+		}
+		await onFiles( files );
 	};
 
 	const toggle = ( path, on ) => {
@@ -377,9 +420,41 @@ export default function BulkApp() {
 							'purpleplatypus-markdown-importer'
 						) }
 					</p>
+					<div
+						className={ `ppmd-drop${
+							dragging ? ' is-dragging' : ''
+						}` }
+						onDragOver={ ( e ) => {
+							e.preventDefault();
+							e.dataTransfer.dropEffect = 'copy';
+							setDragging( true );
+						} }
+						onDragLeave={ ( e ) => {
+							if (
+								! e.currentTarget.contains( e.relatedTarget )
+							) {
+								setDragging( false );
+							}
+						} }
+						onDrop={ onDrop }
+					>
+						<p className="ppmd-drop-title">
+							{ __(
+								'Drop the project folder here',
+								'purpleplatypus-markdown-importer'
+							) }
+						</p>
+						<p>
+							{ __(
+								'Drag the folder that contains the Markdown files and their images from the Finder or File Explorer. A ZIP file, a TextPack or several files work too.',
+								'purpleplatypus-markdown-importer'
+							) }
+						</p>
+						{ busy && <Spinner /> }
+					</div>
 					<p>
 						{ __(
-							'Choose the folder that contains the files and their images, or a ZIP file or TextPack. You can also choose several files.',
+							'Or choose them. If the folder button does not let you choose a folder in your browser (DuckDuckGo, for one), drop the folder here instead, or choose a ZIP file.',
 							'purpleplatypus-markdown-importer'
 						) }
 					</p>
@@ -413,7 +488,6 @@ export default function BulkApp() {
 								'purpleplatypus-markdown-importer'
 							) }
 						</Button>
-						{ busy && <Spinner /> }
 					</div>
 				</>
 			) }

@@ -14,7 +14,7 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 ## Features
 
 - **Import from the block editor**, together with the images: choose the Markdown file and its images, the folder that holds them, a ZIP file or a TextPack (`.textpack`, which PurplePlatypus exports). Image paths such as `images/a.png` and `../shared/b.svg` are resolved relative to the Markdown file.
-- **Import many files at once** under **Tools → Markdown Bulk Import**: choose a folder, several files, a ZIP file or a TextPack. Each file is stored with a path that starts with the project folder's name, such as `project1/docs/setup.md`, so `project1/index.md` and `project2/index.md` become separate posts. The folder name can be changed before importing, for example to a folder's old name after renaming it. A list shows each Markdown file, the slug it will get, and the post or page it was imported as before, if any, with a checkbox to replace that post or skip the file. New files become drafts (posts by default, or pages).
+- **Import many files at once** under **Tools → Markdown Bulk Import**: drop the project folder on the page, or choose a folder, several files, a ZIP file or a TextPack. Some browsers, such as DuckDuckGo, can't choose a folder with the folder button; dropping the folder works instead. Each file is stored with a path that starts with the project folder's name, such as `project1/docs/setup.md`, so `project1/index.md` and `project2/index.md` become separate posts. The folder name can be changed before importing, for example to a folder's old name after renaming it. A list shows each Markdown file, the slug it will get, and the post or page it was imported as before, if any, with a checkbox to replace that post or skip the file. New files become drafts (posts by default, or pages).
 - **Links between Markdown files**, such as `[Setup](docs/setup.md#install)`, point at the page made from that file, with the `#fragment` kept. They are resolved against the Markdown file's path and follow the target's slug when it changes. A link that matches no imported file stays as written and is flagged in the import dialog, the Markdown sidebar and the bulk import report, where you can choose a post or page of the site for it.
 - **Front matter** can fill the post's title, slug, excerpt, date, tags and categories. The import dialog shows each value with a checkbox.
 - **The Markdown is stored as written**, in post meta, and kept in post revisions. Edit it in WordPress with a live preview, re-import a new version, or download it.
@@ -91,6 +91,7 @@ The plugin contacts other websites in two cases only. GitHub-only emoji shortcod
 | `data/` | Emoji shortcode data |
 | `languages/` | Translation template |
 | `tests/` | PHPUnit unit and integration tests, and Markdown fixtures |
+| `src-js/test/` | Jest unit tests of the editor scripts (`npm run test:js`) |
 | `e2e/` | Browser tests and the screenshot script (Playwright with system Chrome) |
 | `wporg-assets/` | Icon and screenshots for the WordPress.org plugin page (not part of the plugin) |
 | `bin/build-zip.sh` | Builds the release zip |
@@ -128,7 +129,8 @@ The browser tests drive the editor and the published pages through Chrome. They 
 PHP_CLI_SERVER_WORKERS=4 php -S localhost:8765 -t /path/to/wordpress
 node e2e/run.mjs           # import, edit, preview, save, images, slug changes
 node e2e/paths.mjs         # TextPack, ZIP, folder and remote images; sizes and captions
-node e2e/bulk.mjs          # Tools > Markdown Bulk Import: folder, links between files, replace or skip
+node e2e/bulk.mjs          # Tools > Markdown Bulk Import: drop, folder, links between files, replace or skip
+npm run test:js            # unit tests of the editor scripts (reading dropped folders)
 node e2e/links.mjs         # links to other files in the import dialog and the sidebar
 node e2e/lightbox.mjs <id> # lightbox and downloads, for a post with an image and a diagram
 ```

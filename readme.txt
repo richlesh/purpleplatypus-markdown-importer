@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,7 +46,7 @@ The browser cannot read files next to your Markdown file unless you hand them ov
 
 = Importing many files and linking them =
 
-Go to **Tools → Markdown Bulk Import** and choose the folder that holds the Markdown files and their images, several files, a ZIP file or a TextPack. Each file is stored with a path that starts with the project folder's name: the folder you chose, the folder inside a ZIP file that holds everything, or else the ZIP file's name. So `project1/index.md` and `project2/index.md` are two posts. You can change the project folder name before importing, for example to the old name of a folder you renamed. In the block editor's import dialog, the same path is shown under "Path in the project" and can be edited there; a single file chosen on its own has just its name. A file whose path was imported before matches that post: tick "Replace its Markdown" to update it (it keeps its title, slug and status), or untick it to skip the file.
+Go to **Tools → Markdown Bulk Import** and drop the folder that holds the Markdown files and their images on the page, or choose that folder, several files, a ZIP file or a TextPack. Some browsers, such as DuckDuckGo, cannot choose a folder with the button; dropping it works in all of them. Each file is stored with a path that starts with the project folder's name: the folder you chose, the folder inside a ZIP file that holds everything, or else the ZIP file's name. So `project1/index.md` and `project2/index.md` are two posts. You can change the project folder name before importing, for example to the old name of a folder you renamed. In the block editor's import dialog, the same path is shown under "Path in the project" and can be edited there; a single file chosen on its own has just its name. A file whose path was imported before matches that post: tick "Replace its Markdown" to update it (it keeps its title, slug and status), or untick it to skip the file.
 
 Once all files are in, links from one file to another are filled in with the address of the page made from that file. The report lists links that match no file, with a picker to choose a post or page for each. Importing the missing file later fills those links in on its own. In the block editor, the import dialog and the Markdown sidebar list the same links.
 
@@ -149,6 +149,9 @@ Bundled in the plugin:
 
 == Changelog ==
 
+= 1.0.5 =
+* Bulk import: drop the project folder (or a ZIP file or files) on the page. Some browsers, such as DuckDuckGo, cannot choose a folder with the folder button.
+
 = 1.0.4 =
 * Tools → Markdown Bulk Import: import a folder, several files, a ZIP file or a TextPack at once. Each file becomes a draft post or page, stored under a path that starts with the project folder name; files imported before can be replaced or skipped, one by one.
 * Links to other Markdown files point at the pages made from those files, and follow their slugs. Links that match no file are flagged in the import dialog, the sidebar and the bulk import report, where a post or page can be chosen for each.
@@ -176,6 +179,9 @@ Bundled in the plugin:
 * WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Bulk import: drop the project folder on the page, for browsers whose folder button cannot choose a folder.
 
 = 1.0.4 =
 Adds bulk import of many Markdown files, links between imported files, and WP-CLI import.

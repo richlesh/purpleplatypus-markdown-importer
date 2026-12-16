@@ -1,12 +1,13 @@
 {
   "name": "purpleplatypus-markdown-importer",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "license": "GPL-2.0-or-later",
   "scripts": {
     "build": "wp-scripts build --webpack-src-dir=src-js --output-path=build",
     "start": "wp-scripts start --webpack-src-dir=src-js --output-path=build",
-    "e2e": "node e2e/run.mjs"
+    "e2e": "node e2e/run.mjs",
+    "test:js": "wp-scripts test-unit-js src-js"
   },
   "dependencies": {
     "fflate": "^0.8.2"
