@@ -12,6 +12,13 @@
  * _ppmd_drop_title  Whether a leading # heading that repeats the post title is left out (default true).
  * _ppmd_images    array<string,array{id:int,width?:int,height?:int,sha256:string}> keyed by the
  *                 normalised image path as written in the Markdown.
+ * _ppmd_path      Path of the Markdown file within the import (docs/setup.md). Links between
+ *                 Markdown files are resolved against it.
+ * _ppmd_links     array<string,int> The user's choice of target post for a link that could not be
+ *                 resolved, keyed by the link path as written (see Support\LinkRefs::key()).
+ * _ppmd_link_state  array of the links found at the last render: ref, resolved, id, url.
+ * _ppmd_links_to  One row per post this post links to (the post IDs).
+ * _ppmd_links_broken  1 when the last render had a link that could not be resolved.
  *
  * @package PPMD
  */
@@ -31,6 +38,11 @@ final class Meta {
 	public const IMPORTED   = '_ppmd_imported';
 	public const IMAGES     = '_ppmd_images';
 	public const DROP_TITLE = '_ppmd_drop_title';
+	public const PATH       = '_ppmd_path';
+	public const LINKS      = '_ppmd_links';
+	public const LINK_STATE = '_ppmd_link_state';
+	public const LINKS_TO   = '_ppmd_links_to';
+	public const BROKEN     = '_ppmd_links_broken';
 
 	/** On attachments: sha256 of the stored file, so identical files are only stored once. */
 	public const ATTACHMENT_SHA = '_ppmd_sha256';
@@ -64,6 +76,35 @@ final class Meta {
 					'default'           => '',
 					'auth_callback'     => $auth,
 					'sanitize_callback' => 'sanitize_text_field',
+				)
+			);
+			register_post_meta(
+				$type,
+				self::PATH,
+				array(
+					'type'              => 'string',
+					'single'            => true,
+					'show_in_rest'      => true,
+					'default'           => '',
+					'auth_callback'     => $auth,
+					'sanitize_callback' => array( self::class, 'sanitize_path' ),
+				)
+			);
+			register_post_meta(
+				$type,
+				self::LINKS,
+				array(
+					'type'              => 'object',
+					'single'            => true,
+					'show_in_rest'      => array(
+						'schema' => array(
+							'type'                 => 'object',
+							'additionalProperties' => array( 'type' => 'integer' ),
+						),
+					),
+					'default'           => array(),
+					'auth_callback'     => $auth,
+					'sanitize_callback' => array( self::class, 'sanitize_links' ),
 				)
 			);
 			register_post_meta(
@@ -106,6 +147,24 @@ final class Meta {
 				)
 			);
 		}
+	}
+
+	/** A path inside an import: forward slashes, no leading ./ or /. */
+	public static function sanitize_path( mixed $value ): string {
+		$path = str_replace( '\\', '/', is_string( $value ) ? $value : '' );
+		$path = (string) preg_replace( '#^(\./)+#', '', $path );
+		return (string) preg_replace( '/[\x00-\x1F\x7F]/', '', wp_strip_all_tags( ltrim( $path, '/' ) ) );
+	}
+
+	/** @return array<string,int> */
+	public static function sanitize_links( mixed $value ): array {
+		$out = array();
+		foreach ( is_array( $value ) ? $value : array() as $key => $id ) {
+			if ( is_string( $key ) && '' !== $key && (int) $id > 0 ) {
+				$out[ $key ] = (int) $id;
+			}
+		}
+		return $out;
 	}
 
 	public static function is_managed( int $post_id ): bool {

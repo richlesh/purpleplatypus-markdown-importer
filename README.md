@@ -14,6 +14,8 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 ## Features
 
 - **Import from the block editor**, together with the images: choose the Markdown file and its images, the folder that holds them, a ZIP file or a TextPack (`.textpack`, which PurplePlatypus exports). Image paths such as `images/a.png` and `../shared/b.svg` are resolved relative to the Markdown file.
+- **Import many files at once** under **Tools → Markdown Bulk Import**: choose a folder, several files, a ZIP file or a TextPack. Each file is stored with a path that starts with the project folder's name, such as `project1/docs/setup.md`, so `project1/index.md` and `project2/index.md` become separate posts. The folder name can be changed before importing, for example to a folder's old name after renaming it. A list shows each Markdown file, the slug it will get, and the post or page it was imported as before, if any, with a checkbox to replace that post or skip the file. New files become drafts (posts by default, or pages).
+- **Links between Markdown files**, such as `[Setup](docs/setup.md#install)`, point at the page made from that file, with the `#fragment` kept. They are resolved against the Markdown file's path and follow the target's slug when it changes. A link that matches no imported file stays as written and is flagged in the import dialog, the Markdown sidebar and the bulk import report, where you can choose a post or page of the site for it.
 - **Front matter** can fill the post's title, slug, excerpt, date, tags and categories. The import dialog shows each value with a checkbox.
 - **The Markdown is stored as written**, in post meta, and kept in post revisions. Edit it in WordPress with a live preview, re-import a new version, or download it.
 - **The page is generated when you save** and stored in the post content. Visitors get the stored HTML; nothing is converted on page views.
@@ -58,6 +60,7 @@ Use the zip attached to a release. GitHub's "Source code" downloads do not inclu
 - **The Markdown is the source of truth.** Each save generates the page again, so change the Markdown (Edit Markdown in the sidebar), not the generated HTML.
 - **WordPress text formatting is off for imported posts** (curly quotes, automatic paragraphs, smilies and shortcodes), so formulas and code are served as written. Other posts are not affected.
 - **A first `# Title` heading that repeats the post title** is left out of the page, because the theme already shows the title. A switch in the sidebar turns this off.
+- **Import from the command line** with `wp ppmd import <folder|zip> --user=<administrator>` (options: `--prefix=<project folder name>`, `--post-type=page`, `--skip-existing`, `--no-remote`, `--dry-run`). `wp ppmd links --broken` lists links that match no file.
 - **After a plugin update**, regenerate pages made by an older version with `wp ppmd rerender --outdated --user=<administrator>`.
 - **Uninstalling keeps your data.** To remove the plugin's post meta when the plugin is deleted, add `define( 'PPMD_DELETE_DATA_ON_UNINSTALL', true );` to `wp-config.php` first. Uploaded images always stay in the Media Library.
 
@@ -83,7 +86,7 @@ The plugin contacts other websites in two cases only. GitHub-only emoji shortcod
 | --- | --- |
 | `purpleplatypus-markdown-importer.php` | Plugin header and bootstrap |
 | `src/` | PHP: Markdown renderer (`src/Markdown/`), saving, images, REST routes, front end, WP-CLI |
-| `src-js/` | Block editor UI: sidebar, import and edit dialogs, preview, Markdown block |
+| `src-js/` | Block editor UI (sidebar, import and edit dialogs, preview, Markdown block) and the Tools screen for bulk import (`bulk.js`, `BulkApp.js`) |
 | `assets/` | Front-end CSS and scripts, and the bundled highlight.js, MathJax and Mermaid |
 | `data/` | Emoji shortcode data |
 | `languages/` | Translation template |
@@ -125,6 +128,8 @@ The browser tests drive the editor and the published pages through Chrome. They 
 PHP_CLI_SERVER_WORKERS=4 php -S localhost:8765 -t /path/to/wordpress
 node e2e/run.mjs           # import, edit, preview, save, images, slug changes
 node e2e/paths.mjs         # TextPack, ZIP, folder and remote images; sizes and captions
+node e2e/bulk.mjs          # Tools > Markdown Bulk Import: folder, links between files, replace or skip
+node e2e/links.mjs         # links to other files in the import dialog and the sidebar
 node e2e/lightbox.mjs <id> # lightbox and downloads, for a post with an image and a diagram
 ```
 

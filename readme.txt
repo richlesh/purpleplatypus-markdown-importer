@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,8 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 * **Preview before you save**, in the import dialog and while editing.
 * **Images are uploaded to the Media Library**, in a folder named after the post slug (`uploads/my-post/`). PNG, JPG, GIF (including animated GIFs), WebP and SVG are supported. Each image is stored once: it is used wherever the Markdown refers to it, a file that is already in the Media Library from another import is reused instead of copied, and WordPress does not make resized copies. So a PNG and an SVG are two files, however many posts use them. The Markdown keeps its original image paths; only the generated HTML points at the uploaded copies.
 * **The images follow the slug.** If the slug changes, the images move to the new folder and the page is generated again with their new addresses.
+* **Import many files at once** under Tools → Markdown Bulk Import. Each Markdown file becomes a draft post or page. Before importing, a list shows each file, the slug it will get and the post it was imported as before, with a checkbox to replace that post or skip the file.
+* **Links between Markdown files** such as `[Setup](docs/setup.md#install)` point at the page made from that file, and follow it when its slug changes. A link that matches no imported file stays as written and is flagged, and you can choose a post or page of the site for it.
 * **A first `# Title` heading that repeats the post title is left out** of the page, because the theme shows the title already. A switch in the sidebar turns this off.
 
 = Supported Markdown =
@@ -41,6 +43,14 @@ Open a post or page in the block editor. The **Markdown** button in the top bar 
 = Giving it your images =
 
 The browser cannot read files next to your Markdown file unless you hand them over. In the import dialog choose the Markdown file together with its images, or choose the folder that contains them, or a ZIP file or a TextPack (`.textpack`, which PurplePlatypus exports). Image paths such as `images/a.png` and `../shared/b.svg` are resolved relative to the Markdown file. Images linked from other websites are downloaded too, unless you untick that option.
+
+= Importing many files and linking them =
+
+Go to **Tools → Markdown Bulk Import** and choose the folder that holds the Markdown files and their images, several files, a ZIP file or a TextPack. Each file is stored with a path that starts with the project folder's name: the folder you chose, the folder inside a ZIP file that holds everything, or else the ZIP file's name. So `project1/index.md` and `project2/index.md` are two posts. You can change the project folder name before importing, for example to the old name of a folder you renamed. In the block editor's import dialog, the same path is shown under "Path in the project" and can be edited there; a single file chosen on its own has just its name. A file whose path was imported before matches that post: tick "Replace its Markdown" to update it (it keeps its title, slug and status), or untick it to skip the file.
+
+Once all files are in, links from one file to another are filled in with the address of the page made from that file. The report lists links that match no file, with a picker to choose a post or page for each. Importing the missing file later fills those links in on its own. In the block editor, the import dialog and the Markdown sidebar list the same links.
+
+From the command line: `wp ppmd import ./notes --user=admin` (add `--prefix=<project folder name>`, `--post-type=page`, `--skip-existing`, `--no-remote` or `--dry-run`), and `wp ppmd links --broken` to list links that match no file.
 
 == Installation ==
 
@@ -139,6 +149,11 @@ Bundled in the plugin:
 
 == Changelog ==
 
+= 1.0.4 =
+* Tools → Markdown Bulk Import: import a folder, several files, a ZIP file or a TextPack at once. Each file becomes a draft post or page, stored under a path that starts with the project folder name; files imported before can be replaced or skipped, one by one.
+* Links to other Markdown files point at the pages made from those files, and follow their slugs. Links that match no file are flagged in the import dialog, the sidebar and the bulk import report, where a post or page can be chosen for each.
+* WP-CLI: `wp ppmd import` and `wp ppmd links`.
+
 = 1.0.3 =
 * Fixed: choosing several files at once with "Add image files…" (and the other file buttons) could do nothing, because the browser discarded the file picker while its dialog was open. All chosen files are now added.
 * If adding files fails, the import dialog shows an error message instead of doing nothing.
@@ -161,6 +176,9 @@ Bundled in the plugin:
 * WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Adds bulk import of many Markdown files, links between imported files, and WP-CLI import.
 
 = 1.0.3 =
 Fixes adding several image files at once in the import dialog.

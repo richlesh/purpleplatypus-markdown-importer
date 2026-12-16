@@ -9,13 +9,15 @@ import {
 	Notice,
 	SelectControl,
 	Spinner,
+	TextControl,
 } from '@wordpress/components';
 import { applyMarkdown } from './apply';
-import { renderMarkdown } from './api';
-import { collect, toDataUrl } from './files';
+import { asObject, renderMarkdown } from './api';
+import { collect, projectRoot, storedPath, toDataUrl } from './files';
 import { ImageTable, pickFiles } from './components';
+import LinkTable from './LinkTable';
 import PreviewFrame from './PreviewFrame';
-import { basename, normalizeRef } from './paths';
+import { basename, cleanPrefix, normalizeRef } from './paths';
 import { planImages, syncImages } from './sync';
 import { uiStore } from './store';
 
@@ -71,6 +73,7 @@ export default function ImportModal() {
 			tags: ed.getEditedPostAttribute( 'tags' ) || [],
 			categories: ed.getEditedPostAttribute( 'categories' ) || [],
 			managed: !! meta._ppmd_source,
+			links: asObject( meta._ppmd_links ),
 			dropTitle: meta._ppmd_drop_title !== false,
 			hasOtherContent:
 				! meta._ppmd_source && ed.getEditedPostContent().trim() !== '',
@@ -89,6 +92,11 @@ export default function ImportModal() {
 	const [ fetchRemote, setFetchRemote ] = useState( true );
 	const [ dropTitle, setDropTitle ] = useState( current.dropTitle );
 	const [ use, setUse ] = useState( {} );
+	// The user's choice of post for links that match no file: link key => post ID.
+	const [ choices, setChoices ] = useState( current.links );
+	// The project folder of the selection (see projectRoot()), and the path stored for the file.
+	const [ root, setRoot ] = useState( { prefix: '', strip: '' } );
+	const [ docPath, setDocPath ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ progress, setProgress ] = useState( '' );
@@ -136,14 +144,21 @@ export default function ImportModal() {
 		}
 	};
 
-	const analyse = async ( chosen, index ) => {
+	const analyse = async ( chosen, index, projectFolder = root ) => {
 		setBusy( true );
 		setError( '' );
 		try {
 			const text = chosen.markdowns[ index ].text;
+			const path = storedPath(
+				projectFolder,
+				chosen.markdowns[ index ].path
+			);
+			setDocPath( path );
 			const res = await renderMarkdown( text, current.postId, undefined, {
 				title: current.title,
 				dropTitle,
+				path,
+				links: choices,
 			} );
 			setAnalysis( res );
 			const fields = Object.keys( res.suggested || {} ).filter(
@@ -180,12 +195,14 @@ export default function ImportModal() {
 			setBusy( false );
 			return;
 		}
+		const folder = projectRoot( got, files );
 		setPack( got );
+		setRoot( folder );
 		setImages( got.images );
 		setAdded( [] );
 		setAddNotice( null );
 		setMdIndex( 0 );
-		await analyse( got, 0 );
+		await analyse( got, 0, folder );
 	};
 
 	/**
@@ -311,7 +328,12 @@ export default function ImportModal() {
 				md.text,
 				current.postId,
 				undefined,
-				{ title: effectiveTitle(), dropTitle }
+				{
+					title: effectiveTitle(),
+					dropTitle,
+					path: docPath,
+					links: choices,
+				}
 			);
 			setPreview( {
 				html: await inlineLocalImages( res.html, plan ),
@@ -348,7 +370,17 @@ export default function ImportModal() {
 				md.text,
 				current.postId,
 				undefined,
-				{ title: effectiveTitle(), dropTitle }
+				{
+					title: effectiveTitle(),
+					dropTitle,
+					path: docPath,
+					links: choices,
+				}
+			);
+			// Keep only the choices for links this Markdown has.
+			const keys = new Set( final.links.map( ( l ) => l.key ) );
+			const kept = Object.fromEntries(
+				Object.entries( choices ).filter( ( [ k ] ) => keys.has( k ) )
 			);
 			const notes = await applyMarkdown( {
 				markdown: md.text,
@@ -356,6 +388,8 @@ export default function ImportModal() {
 				file: basename( md.path ),
 				fields,
 				dropTitle,
+				path: docPath,
+				links: kept,
 			} );
 			bump();
 			setReport( { ...outcome, notes: [ ...pack.notes, ...notes ] } );
@@ -367,6 +401,43 @@ export default function ImportModal() {
 	};
 
 	const missing = plan.filter( ( p ) => p.plan === 'missing' ).length;
+	const brokenLinks = ( analysis?.links || [] ).filter(
+		( l ) => ! l.resolved
+	).length;
+
+	/** Remember the user's choice of post for a link, and look again at what the links go to. */
+	const chooseLinkTarget = async ( key, postId ) => {
+		const next = { ...choices };
+		if ( postId ) {
+			next[ key ] = postId;
+		} else {
+			delete next[ key ];
+		}
+		setChoices( next );
+		await refreshLinks( next, docPath );
+	};
+
+	/** Look again at what the links go to, after a choice or the path changed. */
+	const refreshLinks = async ( next, path ) => {
+		setBusy( true );
+		try {
+			const res = await renderMarkdown(
+				md.text,
+				current.postId,
+				undefined,
+				{
+					title: current.title,
+					dropTitle,
+					path,
+					links: next,
+				}
+			);
+			setAnalysis( ( a ) => ( { ...a, links: res.links } ) );
+		} catch ( e ) {
+			setError( e.message || String( e ) );
+		}
+		setBusy( false );
+	};
 
 	return (
 		<Modal
@@ -481,6 +552,26 @@ export default function ImportModal() {
 							{ n }
 						</Notice>
 					) ) }
+
+					<TextControl
+						label={ __(
+							'Path in the project',
+							'purpleplatypus-markdown-importer'
+						) }
+						value={ docPath }
+						onChange={ setDocPath }
+						onBlur={ () => {
+							const clean = cleanPrefix( docPath );
+							setDocPath( clean );
+							refreshLinks( choices, clean );
+						} }
+						help={ __(
+							'Links from other imported files find this post by its path, starting with the project folder name, such as project1/docs/setup.md. Bulk import uses the same paths.',
+							'purpleplatypus-markdown-importer'
+						) }
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+					/>
 
 					<CheckboxControl
 						checked={ dropTitle }
@@ -608,6 +699,46 @@ export default function ImportModal() {
 								) ) }
 							</ul>
 						</div>
+					) }
+
+					{ analysis.links?.length > 0 && (
+						<>
+							<h3>
+								{ __(
+									'Links to other files',
+									'purpleplatypus-markdown-importer'
+								) }
+							</h3>
+							<p className="description">
+								{ __(
+									'Links to other Markdown files go to the page made from that file. They are filled in as those files are imported. For a link that matches none, you can choose a post or page of this site.',
+									'purpleplatypus-markdown-importer'
+								) }
+							</p>
+							<LinkTable
+								links={ analysis.links }
+								choices={ choices }
+								onChoose={ chooseLinkTarget }
+								disabled={ busy }
+							/>
+							{ brokenLinks > 0 && (
+								<Notice
+									status="warning"
+									isDismissible={ false }
+								>
+									{ sprintf(
+										/* translators: %d: number of links */
+										_n(
+											'%d link matches no file. It stays as written in the page.',
+											'%d links match no file. They stay as written in the page.',
+											brokenLinks,
+											'purpleplatypus-markdown-importer'
+										),
+										brokenLinks
+									) }
+								</Notice>
+							) }
+						</>
 					) }
 
 					<div className="ppmd-footer">

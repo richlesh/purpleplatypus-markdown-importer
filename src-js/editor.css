@@ -48,21 +48,25 @@
 	gap: 6px;
 }
 
-.ppmd-table {
+.ppmd-table,
+.ppmd-link-table {
 	width: 100%;
 	border-collapse: collapse;
 	margin: 8px 0 16px;
 }
 
 .ppmd-table th,
-.ppmd-table td {
+.ppmd-table td,
+.ppmd-link-table th,
+.ppmd-link-table td {
 	text-align: left;
 	padding: 4px 8px;
 	border-bottom: 1px solid #e0e0e0;
 	vertical-align: top;
 }
 
-.ppmd-table code {
+.ppmd-table code,
+.ppmd-link-table code {
 	word-break: break-all;
 }
 
@@ -162,4 +166,14 @@
 	align-items: flex-start;
 	gap: 8px;
 	margin-top: 12px;
+}
+
+.ppmd-link-table .ppmd-link-actions {
+	display: flex;
+	gap: 12px;
+	margin-top: 4px;
+}
+
+.ppmd-link-table .ppmd-picker {
+	margin-top: 8px;
 }

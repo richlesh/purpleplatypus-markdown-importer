@@ -105,3 +105,19 @@ export function matchImage( ref, mdPath, images, preferred ) {
 		: [];
 	return chosen.length ? chosen[ chosen.length - 1 ][ 1 ] : null;
 }
+
+/** A path prefix as typed: forward slashes, no empty, "." or ".." parts. */
+export function cleanPrefix( prefix ) {
+	return ( prefix || '' )
+		.replace( /\\/g, '/' )
+		.split( '/' )
+		.map( ( part ) => part.trim() )
+		.filter( ( part ) => part && part !== '.' && part !== '..' )
+		.join( '/' );
+}
+
+/** prefix/rel, or rel without a prefix. */
+export function joinPrefix( prefix, rel ) {
+	const clean = cleanPrefix( prefix );
+	return clean ? `${ clean }/${ rel }` : rel;
+}

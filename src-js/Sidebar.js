@@ -12,7 +12,8 @@ import {
 import { store as preferencesStore } from '@wordpress/preferences';
 import { dateI18n } from '@wordpress/date';
 import { downloadSource, META, refreshBlock } from './apply';
-import { getInfo } from './api';
+import { asObject, getInfo } from './api';
+import LinkTable from './LinkTable';
 import { cfg } from './config';
 import { uiStore } from './store';
 
@@ -32,6 +33,9 @@ export default function SidebarBody() {
 	}, [] );
 	const rev = useSelect( ( select ) => select( uiStore ).getRev(), [] );
 	const [ info, setInfo ] = useState( null );
+	// Links as last rendered: from the server, or after a choice not saved yet from a fresh render.
+	const [ links, setLinks ] = useState( [] );
+	const [ linkBusy, setLinkBusy ] = useState( false );
 	const wasSaving = useRef( false );
 
 	const managed = !! meta._ppmd_source;
@@ -41,7 +45,10 @@ export default function SidebarBody() {
 		// Refresh after each save, because the server works out the feature flags and image map then.
 		if ( wasSaving.current && ! saving ) {
 			getInfo( postId )
-				.then( setInfo )
+				.then( ( i ) => {
+					setInfo( i );
+					setLinks( i.links || [] );
+				} )
 				.catch( () => {} );
 		}
 		wasSaving.current = saving;
@@ -49,9 +56,32 @@ export default function SidebarBody() {
 
 	useEffect( () => {
 		getInfo( postId )
-			.then( setInfo )
+			.then( ( i ) => {
+				setInfo( i );
+				setLinks( i.links || [] );
+			} )
 			.catch( () => {} );
 	}, [ postId, rev ] );
+
+	/** Choose the post a link goes to. Like other edits, it is kept when the post is saved. */
+	const chooseLinkTarget = async ( key, target ) => {
+		const next = { ...asObject( meta[ META.links ] ) };
+		if ( target ) {
+			next[ key ] = target;
+		} else {
+			delete next[ key ];
+		}
+		editPost( { meta: { ...meta, [ META.links ]: next } } );
+		setLinkBusy( true );
+		try {
+			await Promise.resolve();
+			const res = await refreshBlock( postId );
+			setLinks( res.links || [] );
+		} catch ( e ) {
+			// The choice is kept; the list refreshes after saving.
+		}
+		setLinkBusy( false );
+	};
 
 	if ( ! cfg.canImport ) {
 		return (
@@ -149,6 +179,33 @@ export default function SidebarBody() {
 							} }
 							__nextHasNoMarginBottom
 						/>
+						{ links.length > 0 && (
+							<>
+								<h3>
+									{ __(
+										'Links to other files',
+										'purpleplatypus-markdown-importer'
+									) }
+								</h3>
+								{ links.some( ( l ) => ! l.resolved ) && (
+									<Notice
+										status="warning"
+										isDismissible={ false }
+									>
+										{ __(
+											'Some links match no imported file. Choose a post for them, or import the file they point to.',
+											'purpleplatypus-markdown-importer'
+										) }
+									</Notice>
+								) }
+								<LinkTable
+									links={ links }
+									choices={ asObject( meta[ META.links ] ) }
+									onChoose={ chooseLinkTarget }
+									disabled={ linkBusy }
+								/>
+							</>
+						) }
 						<div className="ppmd-side-buttons">
 							<Button
 								variant="primary"

@@ -24,7 +24,7 @@ if ( ! defined( 'PPMD_DELETE_DATA_ON_UNINSTALL' ) || true !== PPMD_DELETE_DATA_O
 }
 
 $ppmd_delete_meta = static function (): void {
-	foreach ( array( '_ppmd_source', '_ppmd_hash', '_ppmd_version', '_ppmd_features', '_ppmd_front', '_ppmd_file', '_ppmd_imported', '_ppmd_images', '_ppmd_drop_title', '_ppmd_sha256', '_ppmd_used_by' ) as $key ) {
+	foreach ( array( '_ppmd_source', '_ppmd_hash', '_ppmd_version', '_ppmd_features', '_ppmd_front', '_ppmd_file', '_ppmd_imported', '_ppmd_images', '_ppmd_drop_title', '_ppmd_sha256', '_ppmd_used_by', '_ppmd_path', '_ppmd_links', '_ppmd_link_state', '_ppmd_links_to', '_ppmd_links_broken' ) as $key ) {
 		delete_post_meta_by_key( $key );
 	}
 };

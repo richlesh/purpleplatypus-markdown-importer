@@ -27,7 +27,9 @@ use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Inline\Code;
+use PPMD\Support\LinkRefs;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Inline\Image;
+use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use PPMD\Vendor\League\CommonMark\Extension\ExtensionInterface;
 use PPMD\Vendor\League\CommonMark\Extension\Strikethrough\StrikethroughRenderer;
 use PPMD\Vendor\League\CommonMark\Extension\Strikethrough\Strikethrough;
@@ -64,10 +66,13 @@ final class Extension implements ExtensionInterface {
 		$images   = array();
 		$headings = array();
 		$quotes   = array();
+		$links    = array();
 
 		foreach ( $document->iterator() as $node ) {
 			if ( $node instanceof Image ) {
 				$images[] = $node;
+			} elseif ( $node instanceof Link ) {
+				$links[] = $node;
 			} elseif ( $node instanceof Heading ) {
 				$headings[] = $node;
 			} elseif ( $node instanceof BlockQuote ) {
@@ -89,11 +94,37 @@ final class Extension implements ExtensionInterface {
 				$this->ctx->image_refs[] = $url;
 			}
 		}
+		foreach ( $links as $link ) {
+			$this->resolveLink( $link );
+		}
 		foreach ( $quotes as $quote ) {
 			$this->convertAlert( $quote );
 		}
 		$this->assignHeadingIds( $headings );
 		$this->dropRepeatedTitle( $document );
+	}
+
+	/**
+	 * A relative link to another Markdown file points at the page made from that file, when there
+	 * is one. Otherwise it stays as written and is listed as unresolved.
+	 */
+	private function resolveLink( Link $link ): void {
+		$href = $link->getUrl();
+		if ( ! LinkRefs::is_doc_link( $href ) ) {
+			return;
+		}
+		if ( ! isset( $this->ctx->links[ $href ] ) ) {
+			$hit                       = $this->ctx->resolve_link( $href );
+			$this->ctx->links[ $href ] = array(
+				'ref'      => $href,
+				'resolved' => null !== $hit,
+				'id'       => (int) ( $hit['id'] ?? 0 ),
+				'url'      => (string) ( $hit['url'] ?? '' ),
+			);
+		}
+		if ( $this->ctx->links[ $href ]['resolved'] ) {
+			$link->setUrl( $this->ctx->links[ $href ]['url'] );
+		}
 	}
 
 	/** Text of a heading as commonmark-java reads it for ids: text and code literals joined. */

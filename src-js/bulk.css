@@ -1,0 +1,74 @@
+.ppmd-bulk {
+	max-width: 960px;
+}
+
+.ppmd-bulk .ppmd-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.ppmd-bulk .ppmd-footer {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.ppmd-bulk .ppmd-spacer {
+	flex: 1;
+}
+
+.ppmd-bulk .ppmd-table,
+.ppmd-bulk .ppmd-link-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 8px 0 16px;
+	background: #fff;
+}
+
+.ppmd-bulk .ppmd-table th,
+.ppmd-bulk .ppmd-table td,
+.ppmd-bulk .ppmd-link-table th,
+.ppmd-bulk .ppmd-link-table td {
+	text-align: left;
+	vertical-align: top;
+	padding: 6px 8px;
+	border-bottom: 1px solid #ddd;
+}
+
+.ppmd-bulk .ppmd-plan-missing td {
+	background: #fcf9e8;
+}
+
+.ppmd-bulk .ppmd-plan-file {
+	display: block;
+	color: #646970;
+	font-size: 12px;
+}
+
+.ppmd-bulk .ppmd-link-actions {
+	display: flex;
+	gap: 12px;
+	margin-top: 4px;
+}
+
+.ppmd-bulk .ppmd-picker {
+	margin-top: 8px;
+}
+
+.ppmd-bulk .ppmd-working {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 24px 0;
+}
+
+.ppmd-bulk .ppmd-options {
+	display: grid;
+	gap: 12px;
+	max-width: 480px;
+	margin: 16px 0;
+}

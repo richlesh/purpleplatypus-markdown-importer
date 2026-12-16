@@ -1,6 +1,13 @@
 import { unzipSync } from 'fflate';
 import { __, sprintf } from '@wordpress/i18n';
-import { ARCHIVE_EXT, IMAGE_EXT, MD_EXT, basename, cleanPath } from './paths';
+import {
+	ARCHIVE_EXT,
+	IMAGE_EXT,
+	MD_EXT,
+	basename,
+	cleanPath,
+	joinPrefix,
+} from './paths';
 
 const MAX_ARCHIVE_BYTES = 200 * 1024 * 1024;
 
@@ -143,4 +150,52 @@ export function toDataUrl( file, maxBytes = 8 * 1024 * 1024 ) {
 		reader.onerror = () => resolve( '' );
 		reader.readAsDataURL( file );
 	} );
+}
+
+/**
+ * The project folder of a selection, whose name starts the path stored for each Markdown file, so
+ * that project1/index.md and project2/index.md stay apart. Must stay in step with
+ * PPMD\\FolderImporter::scan().
+ *
+ * - A chosen folder, or an archive whose files are all inside one folder: that folder's name.
+ * - An archive with files at its top level: the archive's name without .zip or .textpack.
+ * - Loose files: no prefix.
+ *
+ * @param {Object} got   Result of collect().
+ * @param {File[]} files What the user chose.
+ * @return {{prefix:string, strip:string}} The prefix, and the folder to take off the collected
+ *         paths to get paths within the project ('' when they have none).
+ */
+export function projectRoot( got, files ) {
+	const all = [
+		...got.markdowns.map( ( m ) => m.path ),
+		...got.images.keys(),
+	];
+	const first =
+		all.length && all[ 0 ].includes( '/' )
+			? all[ 0 ].split( '/' )[ 0 ]
+			: '';
+	if ( first && all.every( ( p ) => p.startsWith( `${ first }/` ) ) ) {
+		return { prefix: first, strip: first };
+	}
+	const list = Array.from( files );
+	if ( list.length === 1 && ARCHIVE_EXT.test( list[ 0 ].name ) ) {
+		return {
+			prefix: list[ 0 ].name.replace( ARCHIVE_EXT, '' ),
+			strip: '',
+		};
+	}
+	return { prefix: '', strip: '' };
+}
+
+/** A collected path without the project folder. */
+export function withinProject( root, path ) {
+	return root.strip && path.startsWith( `${ root.strip }/` )
+		? path.slice( root.strip.length + 1 )
+		: path;
+}
+
+/** The path stored for a collected Markdown file: project folder name, then path within it. */
+export function storedPath( root, path ) {
+	return joinPrefix( root.prefix, withinProject( root, path ) );
 }

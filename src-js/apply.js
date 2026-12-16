@@ -2,7 +2,7 @@ import { dispatch, select } from '@wordpress/data';
 import { store as editorStore } from '@wordpress/editor';
 import { createBlock } from '@wordpress/blocks';
 import { store as blockEditorStore } from '@wordpress/block-editor';
-import { renderMarkdown } from './api';
+import { asObject, renderMarkdown } from './api';
 import { resolveTerms } from './terms';
 
 export const META = {
@@ -10,6 +10,8 @@ export const META = {
 	file: '_ppmd_file',
 	imported: '_ppmd_imported',
 	dropTitle: '_ppmd_drop_title',
+	path: '_ppmd_path',
+	links: '_ppmd_links',
 };
 
 export function currentMeta() {
@@ -21,11 +23,17 @@ export function currentSource() {
 	return currentMeta()[ META.source ] || '';
 }
 
-/** The post title and whether a first heading that repeats it is left out, for rendering. */
+/**
+ * What rendering needs besides the Markdown: the post title, whether a first heading that repeats
+ * it is left out, and where the Markdown file is and which posts the user chose for links.
+ */
 export function titleOptions() {
+	const meta = currentMeta();
 	return {
 		title: select( editorStore ).getEditedPostAttribute( 'title' ) || '',
-		dropTitle: currentMeta()[ META.dropTitle ] !== false,
+		dropTitle: meta[ META.dropTitle ] !== false,
+		path: meta[ META.path ],
+		links: asObject( meta[ META.links ] ),
 	};
 }
 
@@ -45,6 +53,7 @@ export async function refreshBlock( postId ) {
 			html: res.html,
 		} );
 	}
+	return res;
 }
 
 /**
@@ -57,6 +66,8 @@ export async function refreshBlock( postId ) {
  * @param {string=} o.file     File name, when imported from a file.
  * @param {Object=} o.fields   Post fields to set: title, slug, excerpt, date, tags (names), categories (names).
  * @param {boolean=} o.dropTitle Whether a first heading that repeats the title is left out of the page.
+ * @param {string=}  o.path      Path of the Markdown file within the import, to resolve links to other files.
+ * @param {Object=}  o.links     The user's choices for links, link key => post ID.
  * @return {Promise<string[]>} Notes about fields that could not be applied.
  */
 export async function applyMarkdown( {
@@ -65,6 +76,8 @@ export async function applyMarkdown( {
 	file,
 	fields = {},
 	dropTitle,
+	path,
+	links,
 } ) {
 	const notes = [];
 	const edits = {};
@@ -76,6 +89,12 @@ export async function applyMarkdown( {
 	}
 	if ( dropTitle !== undefined ) {
 		meta[ META.dropTitle ] = dropTitle;
+	}
+	if ( path !== undefined ) {
+		meta[ META.path ] = path;
+	}
+	if ( links !== undefined ) {
+		meta[ META.links ] = links;
 	}
 	edits.meta = meta;
 

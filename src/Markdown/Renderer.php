@@ -28,6 +28,7 @@ final class Renderer {
 	 * @param array{allow_html?:bool,resolver?:?callable,footnote_prefix?:string,drop_title?:string} $options
 	 *        allow_html: pass raw HTML through (only for users who may post unfiltered HTML).
 	 *        resolver:   see RenderContext.
+	 *        link_resolver: see RenderContext.
 	 */
 	public function render( string $markdown, array $options = array() ): RenderResult {
 		// Strip a UTF-8 byte order mark.
@@ -51,7 +52,7 @@ final class Renderer {
 		$math = new MathProtector();
 		$text = $this->fixLinkSpaces( $math->protect( $markdown ) );
 
-		$ctx             = new RenderContext( $options['resolver'] ?? null );
+		$ctx             = new RenderContext( $options['resolver'] ?? null, $options['link_resolver'] ?? null );
 		$ctx->drop_title = (string) ( $options['drop_title'] ?? '' );
 		$env             = new Environment(
 			array(
@@ -92,7 +93,8 @@ final class Renderer {
 			$front,
 			$ctx->image_refs,
 			$ctx->title,
-			$ctx->title_dropped
+			$ctx->title_dropped,
+			array_values( $ctx->links )
 		);
 	}
 

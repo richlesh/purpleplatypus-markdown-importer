@@ -22,7 +22,13 @@ final class Storage {
 	/** @var array<int,bool> Hide-the-repeated-title setting sent with a REST save, by post ID. */
 	private static array $pending_drop = array();
 
-	/** @var array{id:int,hash:string,result:RenderResult}|null */
+	/** @var array<int,string> Path of the Markdown file sent with a REST save, by post ID. */
+	private static array $pending_path = array();
+
+	/** @var array<int,array<string,int>> Link choices sent with a REST save, by post ID. */
+	private static array $pending_links = array();
+
+	/** @var array{id:int,hash:string,result:RenderResult,path:?string,links:?array<string,int>}|null */
 	private static ?array $rendered = null;
 
 	public static function hooks(): void {
@@ -36,7 +42,7 @@ final class Storage {
 			20
 		);
 		add_filter( 'wp_insert_post_data', array( self::class, 'filter_post_data' ), 20, 4 );
-		add_action( 'wp_after_insert_post', array( self::class, 'after_insert' ), 10, 2 );
+		add_action( 'wp_after_insert_post', array( self::class, 'after_insert' ), 10, 4 );
 	}
 
 	/**
@@ -50,6 +56,12 @@ final class Storage {
 		$meta = $request->get_param( 'meta' );
 		if ( is_array( $meta ) && array_key_exists( Meta::DROP_TITLE, $meta ) ) {
 			self::$pending_drop[ (int) ( $prepared->ID ?? 0 ) ] = (bool) $meta[ Meta::DROP_TITLE ];
+		}
+		if ( is_array( $meta ) && array_key_exists( Meta::PATH, $meta ) && is_string( $meta[ Meta::PATH ] ) ) {
+			self::$pending_path[ (int) ( $prepared->ID ?? 0 ) ] = Meta::sanitize_path( $meta[ Meta::PATH ] );
+		}
+		if ( is_array( $meta ) && array_key_exists( Meta::LINKS, $meta ) && is_array( $meta[ Meta::LINKS ] ) ) {
+			self::$pending_links[ (int) ( $prepared->ID ?? 0 ) ] = Meta::sanitize_links( $meta[ Meta::LINKS ] );
 		}
 		if ( ! is_array( $meta ) || ! array_key_exists( Meta::SOURCE, $meta ) || ! is_string( $meta[ Meta::SOURCE ] ) ) {
 			return $prepared;
@@ -78,7 +90,9 @@ final class Storage {
 		}
 		$id     = (int) ( $postarr['ID'] ?? 0 );
 		$source = self::$pending[ $id ] ?? null;
-		unset( self::$pending[ $id ] );
+		$path   = self::$pending_path[ $id ] ?? null;
+		$links  = self::$pending_links[ $id ] ?? null;
+		unset( self::$pending[ $id ], self::$pending_path[ $id ], self::$pending_links[ $id ] );
 		if ( null === $source && $id > 0 ) {
 			$stored = (string) get_post_meta( $id, Meta::SOURCE, true );
 			$source = '' === $stored ? null : $stored;
@@ -97,28 +111,40 @@ final class Storage {
 		unset( self::$pending_drop[ $id ] );
 		$title = html_entity_decode( wp_strip_all_tags( (string) wp_unslash( $data['post_title'] ?? '' ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
-		$result = self::render( $source, $id, $drop ? $title : '' );
+		$result = self::render( $source, $id, $drop ? $title : '', $path, $links );
 
 		$data['post_content'] = wp_slash( self::wrap( $result->html ) );
 		self::$rendered       = array(
 			'id'     => $id,
 			'hash'   => hash( 'sha256', $source ),
 			'result' => $result,
+			'path'   => $path,
+			'links'  => $links,
 		);
 		return $data;
 	}
 
 	/** Store the details of the render once the post has an ID. */
-	public static function after_insert( int $post_id ): void {
+	public static function after_insert( int $post_id, ?\WP_Post $post = null, bool $update = false, ?\WP_Post $before = null ): void {
 		$r              = self::$rendered;
 		self::$rendered = null;
 		if ( null === $r ) {
 			return;
 		}
+		if ( null !== $r['path'] ) {
+			update_post_meta( $post_id, Meta::PATH, wp_slash( $r['path'] ) );
+		}
+		if ( null !== $r['links'] ) {
+			update_post_meta( $post_id, Meta::LINKS, $r['links'] );
+		}
 		update_post_meta( $post_id, Meta::HASH, $r['hash'] );
 		update_post_meta( $post_id, Meta::VERSION, Renderer::VERSION );
 		update_post_meta( $post_id, Meta::FEATURES, $r['result']->features );
 		update_post_meta( $post_id, Meta::FRONT, wp_slash( $r['result']->front_matter ) );
+		LinkIndex::store( $post_id, $r['result']->links );
+		if ( $post instanceof \WP_Post ) {
+			LinkIndex::after_save( $post_id, $post, $update, $before );
+		}
 	}
 
 	/**
@@ -157,17 +183,20 @@ final class Storage {
 	/**
 	 * Render Markdown for a post, as the current user would save it.
 	 *
-	 * @param string $markdown   Markdown source.
-	 * @param int    $post_id    Post ID, or 0 for a post without one yet.
-	 * @param string $drop_title The post title when a repeated leading heading should be left out, else ''.
+	 * @param string                 $markdown   Markdown source.
+	 * @param int                    $post_id    Post ID, or 0 for a post without one yet.
+	 * @param string                 $drop_title The post title when a repeated leading heading should be left out, else ''.
+	 * @param string|null            $path  Path of the Markdown file, when not the stored one.
+	 * @param array<string,int>|null $links Choices for links that match no file, when not the stored ones.
 	 */
-	public static function render( string $markdown, int $post_id, string $drop_title = '' ): RenderResult {
+	public static function render( string $markdown, int $post_id, string $drop_title = '', ?string $path = null, ?array $links = null ): RenderResult {
 		$allow_html = current_user_can( 'unfiltered_html' );
 		$result     = ( new Renderer() )->render(
 			$markdown,
 			array(
 				'allow_html'      => $allow_html,
 				'resolver'        => ImageResolver::for_post( $post_id ),
+				'link_resolver'   => LinkResolver::for_post( $post_id, $path, $links )->callback(),
 				'footnote_prefix' => $post_id > 0 ? 'ppmd' . $post_id . '-' : '',
 				'drop_title'      => $drop_title,
 			)
@@ -175,7 +204,7 @@ final class Storage {
 		if ( $allow_html ) {
 			return $result;
 		}
-		return new RenderResult( Kses::filter( $result->html ), $result->features, $result->front_matter, $result->image_refs, $result->title, $result->title_dropped );
+		return new RenderResult( Kses::filter( $result->html ), $result->features, $result->front_matter, $result->image_refs, $result->title, $result->title_dropped, $result->links );
 	}
 
 	/** The block wrapper stored in post_content. */

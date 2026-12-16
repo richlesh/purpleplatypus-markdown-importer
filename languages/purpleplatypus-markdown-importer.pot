@@ -8,9 +8,9 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T05:26:22+00:00\n"
-"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/purpleplatypus-markdown-importer\n"
+"POT-Creation-Date: 2026-12-16T02:09:19+00:00\n"
+"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/purpleplatypus_markdown_importer\n"
 "X-Domain: purpleplatypus-markdown-importer\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -33,6 +33,56 @@ msgstr ""
 msgid "PurplePlatypus Markdown Importer requires WordPress 7.2 and PHP 8.3 or newer."
 msgstr ""
 
+#: src/Admin.php:23
+#: src/Admin.php:24
+#: src/Admin.php:35
+msgid "Markdown Bulk Import"
+msgstr ""
+
+#: src/Admin.php:33
+#: src/FolderImporter.php:156
+#: src/Storage.php:70
+msgid "You are not allowed to import Markdown."
+msgstr ""
+
+#: src/BulkImporter.php:33
+#: src/BulkImporter.php:109
+msgid "The file has no path."
+msgstr ""
+
+#: src/BulkImporter.php:36
+#: src/FolderImporter.php:153
+msgid "This type of post cannot be imported."
+msgstr ""
+
+#: src/BulkImporter.php:51
+msgid "You are not allowed to edit the post made from this file."
+msgstr ""
+
+#: src/BulkImporter.php:165
+#: src/Storage.php:170
+msgid "This post has no imported Markdown."
+msgstr ""
+
+#. translators: %s: category name
+#: src/BulkImporter.php:244
+#: src-js/terms.js:41
+#, js-format,php-format
+msgid "Category \"%s\" does not exist and was not added."
+msgstr ""
+
+#: src/FolderImporter.php:67
+msgid "The folder or archive was not found."
+msgstr ""
+
+#: src/FolderImporter.php:321
+msgid "PHP cannot open ZIP files on this server (the zip extension is missing)."
+msgstr ""
+
+#: src/FolderImporter.php:325
+msgid "The archive could not be opened."
+msgstr ""
+
 #: src/Frontend.php:74
 msgid "Zoom in"
 msgstr ""
@@ -50,7 +100,7 @@ msgid "Download"
 msgstr ""
 
 #: src/Frontend.php:78
-#: src-js/ImportModal.js:728
+#: src-js/ImportModal.js:859
 msgid "Close"
 msgstr ""
 
@@ -82,29 +132,25 @@ msgstr ""
 msgid "The SVG could not be read safely."
 msgstr ""
 
-#: src/Rest.php:108
+#: src/Rest.php:218
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: src/Rest.php:183
+#: src/Rest.php:312
 msgid "No file was uploaded."
 msgstr ""
 
-#: src/Storage.php:58
-msgid "You are not allowed to import Markdown."
-msgstr ""
-
-#: src/Storage.php:144
-msgid "This post has no imported Markdown."
+#: src/Rest.php:382
+msgid "That post cannot be linked to."
 msgstr ""
 
 #. translators: %s: size limit, e.g. "5 MB".
-#: src/Storage.php:192
+#: src/Storage.php:221
 #, php-format
 msgid "The Markdown is larger than the limit of %s."
 msgstr ""
 
-#: src/Storage.php:199
+#: src/Storage.php:228
 msgid "The Markdown is not valid UTF-8."
 msgstr ""
 
@@ -124,12 +170,188 @@ msgstr ""
 #: src-js/block.js:62
 #: src-js/index.js:51
 #: src-js/index.js:55
-#: src-js/Sidebar.js:81
+#: src-js/Sidebar.js:111
 msgid "Markdown"
 msgstr ""
 
 #: src-js/block.js:63
 msgid "Content generated from imported Markdown. Edit the Markdown to change it."
+msgstr ""
+
+#: src-js/BulkApp.js:87
+#: src-js/BulkApp.js:717
+#: src-js/LinkTable.js:106
+msgid "(no title)"
+msgstr ""
+
+#: src-js/BulkApp.js:196
+#: src-js/ImportModal.js:188
+msgid "No Markdown file was found in the selection."
+msgstr ""
+
+#. translators: 1: number, 2: total, 3: file path
+#: src-js/BulkApp.js:250
+#, js-format
+msgid "File %1$d of %2$d: %3$s"
+msgstr ""
+
+#: src-js/BulkApp.js:313
+msgid "Linking the pages…"
+msgstr ""
+
+#: src-js/BulkApp.js:348
+msgid "Created as a draft"
+msgstr ""
+
+#: src-js/BulkApp.js:353
+msgid "Updated"
+msgstr ""
+
+#: src-js/BulkApp.js:355
+msgid "Skipped"
+msgstr ""
+
+#: src-js/BulkApp.js:375
+msgid "Import several Markdown files at once. Each file becomes a draft post or page. Links from one file to another are filled in with the address of the page made from that file."
+msgstr ""
+
+#: src-js/BulkApp.js:381
+msgid "Choose the folder that contains the files and their images, or a ZIP file or TextPack. You can also choose several files."
+msgstr ""
+
+#: src-js/BulkApp.js:394
+msgid "Choose a folder…"
+msgstr ""
+
+#: src-js/BulkApp.js:411
+msgid "Choose files or a ZIP…"
+msgstr ""
+
+#: src-js/BulkApp.js:434
+msgid "Project folder"
+msgstr ""
+
+#: src-js/BulkApp.js:446
+msgid "Starts the path stored for each file, so files with the same name in different projects stay apart. A file matches the post imported before from the same path. If you renamed the folder since then, type its old name."
+msgstr ""
+
+#: src-js/BulkApp.js:479
+#: src-js/BulkApp.js:687
+msgid "File"
+msgstr ""
+
+#: src-js/BulkApp.js:487
+#: src-js/ImportModal.js:26
+msgid "Slug"
+msgstr ""
+
+#: src-js/BulkApp.js:493
+msgid "Matches a post or page already imported"
+msgstr ""
+
+#. translators: 1: title of a post, 2: its type (post or page), 3: its status
+#: src-js/BulkApp.js:532
+#, js-format
+msgid "“%1$s” (%2$s, %3$s)"
+msgstr ""
+
+#: src-js/BulkApp.js:552
+msgid "Replace its Markdown (unchecked: skip this file)"
+msgstr ""
+
+#: src-js/BulkApp.js:560
+msgid "No, a new draft is created"
+msgstr ""
+
+#: src-js/BulkApp.js:575
+msgid "Create new files as"
+msgstr ""
+
+#: src-js/BulkApp.js:588
+#: src-js/ImportModal.js:666
+msgid "Download images linked from other websites"
+msgstr ""
+
+#. translators: %d: number of images
+#: src-js/BulkApp.js:598
+#, js-format
+msgid "%d image file was found."
+msgid_plural "%d image files were found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/BulkApp.js:609
+msgid "Start over"
+msgstr ""
+
+#. translators: %d: number of files
+#: src-js/BulkApp.js:622
+#, js-format
+msgid "Import %d file"
+msgid_plural "Import %d files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/BulkApp.js:640
+#: src-js/ImportModal.js:786
+msgid "Working…"
+msgstr ""
+
+#. translators: %d: number of posts
+#: src-js/BulkApp.js:653
+#, js-format
+msgid "%d file was imported."
+msgid_plural "%d files were imported."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/BulkApp.js:669
+msgid "These files could not be imported:"
+msgstr ""
+
+#: src-js/BulkApp.js:693
+msgid "Post"
+msgstr ""
+
+#: src-js/BulkApp.js:699
+msgid "Result"
+msgstr ""
+
+#. translators: %d: number of links
+#: src-js/BulkApp.js:729
+#, js-format
+msgid "%d link matches no file"
+msgid_plural "%d links match no file"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: uploaded count, 2: reused count
+#: src-js/BulkApp.js:748
+#: src-js/ImportModal.js:805
+#, js-format
+msgid "Images: %1$d uploaded, %2$d already in the Media Library."
+msgstr ""
+
+#: src-js/BulkApp.js:759
+#: src-js/ImportModal.js:816
+msgid "These images could not be imported:"
+msgstr ""
+
+#: src-js/BulkApp.js:777
+#: src-js/ImportModal.js:833
+msgid "These images were not found:"
+msgstr ""
+
+#: src-js/BulkApp.js:807
+msgid "Links that match no file"
+msgstr ""
+
+#: src-js/BulkApp.js:813
+msgid "These links stay as written. Choose a post or page of the site for each, or import the file they point to later: the links are filled in then."
+msgstr ""
+
+#: src-js/BulkApp.js:826
+msgid "Import more files"
 msgstr ""
 
 #: src-js/components.js:9
@@ -159,12 +381,12 @@ msgid "Markdown source"
 msgstr ""
 
 #: src-js/EditModal.js:178
-#: src-js/ImportModal.js:619
-#: src-js/ImportModal.js:739
 #: src-js/ImportModal.js:750
+#: src-js/ImportModal.js:870
+#: src-js/ImportModal.js:881
 #: src-js/PreviewModal.js:29
 #: src-js/PreviewModal.js:44
-#: src-js/Sidebar.js:175
+#: src-js/Sidebar.js:232
 msgid "Preview"
 msgstr ""
 
@@ -177,12 +399,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src-js/EditModal.js:213
-#: src-js/ImportModal.js:567
+#: src-js/ImportModal.js:658
 msgid "Add image files…"
 msgstr ""
 
 #: src-js/EditModal.js:225
-#: src-js/ImportModal.js:626
+#: src-js/ImportModal.js:757
+#: src-js/LinkTable.js:46
 msgid "Cancel"
 msgstr ""
 
@@ -207,252 +430,289 @@ msgid "Discard changes"
 msgstr ""
 
 #. translators: %s: file name
-#: src-js/files.js:42
+#: src-js/files.js:49
 #, js-format
 msgid "%s is not valid UTF-8 text and was skipped."
 msgstr ""
 
-#: src-js/files.js:83
+#: src-js/files.js:90
 msgid "The archive is too large."
 msgstr ""
 
 #. translators: 1: file name, 2: error message
-#: src-js/files.js:95
+#: src-js/files.js:102
 #, js-format
 msgid "%1$s could not be opened: %2$s"
 msgstr ""
 
-#: src-js/ImportModal.js:23
+#: src-js/ImportModal.js:25
 msgid "Title"
 msgstr ""
 
-#: src-js/ImportModal.js:24
-msgid "Slug"
-msgstr ""
-
-#: src-js/ImportModal.js:25
+#: src-js/ImportModal.js:27
 msgid "Excerpt"
 msgstr ""
 
-#: src-js/ImportModal.js:26
+#: src-js/ImportModal.js:28
 msgid "Date"
 msgstr ""
 
-#: src-js/ImportModal.js:27
+#: src-js/ImportModal.js:29
 msgid "Tags"
 msgstr ""
 
-#: src-js/ImportModal.js:28
+#: src-js/ImportModal.js:30
 msgid "Categories"
 msgstr ""
 
-#: src-js/ImportModal.js:173
-msgid "No Markdown file was found in the selection."
-msgstr ""
-
 #. translators: %s: error message
-#: src-js/ImportModal.js:207
+#: src-js/ImportModal.js:224
 #, js-format
 msgid "The files could not be added: %s"
 msgstr ""
 
-#: src-js/ImportModal.js:246
+#: src-js/ImportModal.js:263
 msgid "Markdown files in the selection were not used. To import a different Markdown file, close this dialog and import again."
 msgstr ""
 
-#: src-js/ImportModal.js:254
+#: src-js/ImportModal.js:271
 msgid "No image files were found in the selection."
 msgstr ""
 
-#: src-js/ImportModal.js:260
+#: src-js/ImportModal.js:277
 msgid "Added 1 image file. It matches an image in the Markdown."
 msgstr ""
 
-#: src-js/ImportModal.js:264
+#: src-js/ImportModal.js:281
 msgid "Added 1 image file. It does not match any image in the Markdown."
 msgstr ""
 
 #. translators: 1: number of files added (2 or more), 2: how many of them match
-#: src-js/ImportModal.js:271
+#: src-js/ImportModal.js:288
 #, js-format
 msgid "Added %1$d image file; %2$d of them match images in the Markdown."
 msgid_plural "Added %1$d image files; %2$d of them match images in the Markdown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/ImportModal.js:345
+#: src-js/ImportModal.js:367
 msgid "Generating the page…"
 msgstr ""
 
-#: src-js/ImportModal.js:375
+#: src-js/ImportModal.js:446
 msgid "Re-import Markdown"
 msgstr ""
 
-#: src-js/ImportModal.js:379
+#: src-js/ImportModal.js:450
 msgid "Import Markdown"
 msgstr ""
 
-#: src-js/ImportModal.js:398
+#: src-js/ImportModal.js:469
 msgid "Choose a Markdown file. To upload its images as well, choose the folder that contains them, or a ZIP file or TextPack."
 msgstr ""
 
-#: src-js/ImportModal.js:416
+#: src-js/ImportModal.js:487
 msgid "Choose files…"
 msgstr ""
 
-#: src-js/ImportModal.js:428
+#: src-js/ImportModal.js:499
 msgid "Choose folder…"
 msgstr ""
 
-#: src-js/ImportModal.js:437
+#: src-js/ImportModal.js:508
 msgid "This post already has content. Importing replaces it."
 msgstr ""
 
-#: src-js/ImportModal.js:445
+#: src-js/ImportModal.js:516
 msgid "The imported Markdown for this post will be replaced. The previous version stays in the post revisions once you save."
 msgstr ""
 
-#: src-js/ImportModal.js:458
+#: src-js/ImportModal.js:529
 msgid "Markdown file"
 msgstr ""
 
-#: src-js/ImportModal.js:488
+#: src-js/ImportModal.js:557
+msgid "Path in the project"
+msgstr ""
+
+#: src-js/ImportModal.js:568
+msgid "Links from other imported files find this post by its path, starting with the project folder name, such as project1/docs/setup.md. Bulk import uses the same paths."
+msgstr ""
+
+#: src-js/ImportModal.js:579
 msgid "Leave out the first heading when it repeats the post title"
 msgstr ""
 
-#: src-js/ImportModal.js:492
+#: src-js/ImportModal.js:583
 msgid "Most themes show the title above the page. Only a level-1 heading at the very start that has the same text as the title is left out. The Markdown itself is not changed."
 msgstr ""
 
-#: src-js/ImportModal.js:502
+#: src-js/ImportModal.js:593
 msgid "Front matter"
 msgstr ""
 
-#: src-js/ImportModal.js:508
+#: src-js/ImportModal.js:599
 msgid "Choose which values to copy into the post."
 msgstr ""
 
-#: src-js/ImportModal.js:525
+#: src-js/ImportModal.js:616
 msgid "This replaces the current value."
 msgstr ""
 
-#: src-js/ImportModal.js:538
+#: src-js/ImportModal.js:629
 msgid "Images"
 msgstr ""
 
 #. translators: %d: number of images
-#: src-js/ImportModal.js:545
+#: src-js/ImportModal.js:636
 #, js-format
 msgid "%d image was not found among the files you chose. It stays as written in the Markdown."
 msgid_plural "%d images were not found among the files you chose. They stay as written in the Markdown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/ImportModal.js:575
-msgid "Download images linked from other websites"
-msgstr ""
-
-#: src-js/ImportModal.js:597
+#: src-js/ImportModal.js:688
 msgid "Added files that do not match any image in the Markdown (they will not be uploaded):"
 msgstr ""
 
-#: src-js/ImportModal.js:637
+#: src-js/ImportModal.js:707
+#: src-js/Sidebar.js:185
+msgid "Links to other files"
+msgstr ""
+
+#: src-js/ImportModal.js:713
+msgid "Links to other Markdown files go to the page made from that file. They are filled in as those files are imported. For a link that matches none, you can choose a post or page of this site."
+msgstr ""
+
+#. translators: %d: number of links
+#: src-js/ImportModal.js:731
+#, js-format
+msgid "%d link matches no file. It stays as written in the page."
+msgid_plural "%d links match no file. They stay as written in the page."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src-js/ImportModal.js:768
 msgid "Replace and import"
 msgstr ""
 
-#: src-js/ImportModal.js:641
+#: src-js/ImportModal.js:772
 msgid "Import"
 msgstr ""
 
-#: src-js/ImportModal.js:655
-msgid "Working…"
-msgstr ""
-
-#: src-js/ImportModal.js:666
+#: src-js/ImportModal.js:797
 msgid "The Markdown is in the editor. Review the post, then save it to keep the import."
-msgstr ""
-
-#. translators: 1: uploaded count, 2: reused count
-#: src-js/ImportModal.js:674
-#, js-format
-msgid "Images: %1$d uploaded, %2$d already in the Media Library."
-msgstr ""
-
-#: src-js/ImportModal.js:685
-msgid "These images could not be imported:"
-msgstr ""
-
-#: src-js/ImportModal.js:702
-msgid "These images were not found:"
 msgstr ""
 
 #: src-js/index.js:65
 msgid "Markdown Import…"
 msgstr ""
 
-#: src-js/Sidebar.js:60
+#: src-js/LinkTable.js:31
+msgid "Link to this post or page"
+msgstr ""
+
+#: src-js/LinkTable.js:72
+msgid "Link"
+msgstr ""
+
+#: src-js/LinkTable.js:75
+msgid "What it goes to"
+msgstr ""
+
+#. translators: %s: title of a post
+#: src-js/LinkTable.js:101
+#, js-format
+msgid "Goes to “%s”"
+msgstr ""
+
+#: src-js/LinkTable.js:111
+msgid "No imported file matches. Stays as written."
+msgstr ""
+
+#: src-js/LinkTable.js:117
+msgid "your choice"
+msgstr ""
+
+#: src-js/LinkTable.js:142
+msgid "Change…"
+msgstr ""
+
+#: src-js/LinkTable.js:146
+msgid "Choose a post…"
+msgstr ""
+
+#: src-js/LinkTable.js:159
+msgid "Clear"
+msgstr ""
+
+#: src-js/Sidebar.js:90
 msgid "Your role cannot upload files, so it cannot import Markdown."
 msgstr ""
 
 #. translators: %s: date and time
-#: src-js/Sidebar.js:91
+#: src-js/Sidebar.js:121
 #, js-format
 msgid "Imported %s"
 msgstr ""
 
 #. translators: %d: number of images
-#: src-js/Sidebar.js:107
+#: src-js/Sidebar.js:137
 #, js-format
 msgid "%d image in the Media Library"
 msgid_plural "%d images in the Media Library"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src-js/Sidebar.js:119
+#: src-js/Sidebar.js:149
 msgid "Unsaved changes. The page is generated from the Markdown when you save."
 msgstr ""
 
-#: src-js/Sidebar.js:127
+#: src-js/Sidebar.js:157
 msgid "This page was generated by an older version of the plugin. Saving the post regenerates it."
 msgstr ""
 
-#: src-js/Sidebar.js:134
+#: src-js/Sidebar.js:164
 msgid "Leave out a first heading that repeats the title"
 msgstr ""
 
-#: src-js/Sidebar.js:138
+#: src-js/Sidebar.js:168
 msgid "Applies to a level-1 heading at the very start with the same text as the post title."
 msgstr ""
 
-#: src-js/Sidebar.js:157
+#: src-js/Sidebar.js:195
+msgid "Some links match no imported file. Choose a post for them, or import the file they point to."
+msgstr ""
+
+#: src-js/Sidebar.js:214
 msgid "Edit Markdown…"
 msgstr ""
 
-#: src-js/Sidebar.js:166
+#: src-js/Sidebar.js:223
 msgid "Re-import…"
 msgstr ""
 
-#: src-js/Sidebar.js:186
+#: src-js/Sidebar.js:243
 msgid "Download .md"
 msgstr ""
 
-#: src-js/Sidebar.js:196
+#: src-js/Sidebar.js:253
 msgid "Import a Markdown file into this post. The Markdown is kept as it is and can be edited or replaced later."
 msgstr ""
 
-#: src-js/Sidebar.js:205
+#: src-js/Sidebar.js:262
 msgid "Import Markdown…"
 msgstr ""
 
-#: src-js/Sidebar.js:233
+#: src-js/Sidebar.js:290
 msgid "About PurplePlatypus"
 msgstr ""
 
-#: src-js/Sidebar.js:249
+#: src-js/Sidebar.js:306
 msgid "PurplePlatypus is a Markdown editor for macOS, Windows and Linux with a live preview, math, Mermaid diagrams and an AI writing assistant. The Markdown it writes imports here as it is."
 msgstr ""
 
-#: src-js/Sidebar.js:259
+#: src-js/Sidebar.js:316
 msgid "Get PurplePlatypus"
 msgstr ""
 
@@ -480,12 +740,6 @@ msgstr ""
 #: src-js/sync.js:81
 #, js-format
 msgid "Image %1$d of %2$d: %3$s"
-msgstr ""
-
-#. translators: %s: category name
-#: src-js/terms.js:41
-#, js-format
-msgid "Category \"%s\" does not exist and was not added."
 msgstr ""
 
 #. translators: %s: term name
