@@ -168,6 +168,14 @@ final class RendererTest extends TestCase {
 		$html = $this->html( '![cap](a.png){width=50%}' );
 		$this->assertStringContainsString( 'style="width: 50%"', $html );
 
+		// A height alone is set in the style too, where the stylesheet's height: auto cannot undo it.
+		$resolver = static fn( string $src ) => array( 'url' => 'https://x.test/linux.svg', 'width' => 300, 'height' => 354 );
+		$html     = $this->html( "A running Linux ![tux](logos/linux.svg){height=14} \ncomputer", array( 'resolver' => $resolver ) );
+		$this->assertStringContainsString( '<img height="14" src="https://x.test/linux.svg" alt="tux" style="height: 14px"', $html );
+		$this->assertStringNotContainsString( 'width=', $html );
+		$this->assertStringContainsString( 'style="height: 1.5px"', $this->html( '![x](a.png){height=1.5}' ) );
+		$this->assertStringNotContainsString( 'style=', $this->html( '![cap](a.png){width=200 height=100}' ) );
+
 		$html = $this->html( '![cap](a.png){onclick=alert(1)}' );
 		$this->assertStringNotContainsString( 'onclick', str_replace( '{onclick', '', $html ) );
 	}

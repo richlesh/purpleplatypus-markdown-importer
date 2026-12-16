@@ -126,11 +126,16 @@ final class Storage {
 
 	/** Store the details of the render once the post has an ID. */
 	public static function after_insert( int $post_id, ?\WP_Post $post = null, bool $update = false, ?\WP_Post $before = null ): void {
-		$r              = self::$rendered;
-		self::$rendered = null;
+		$r = self::$rendered;
 		if ( null === $r ) {
 			return;
 		}
+		// Saving a post saves a revision first, and that save ends before the post's own does.
+		// The render belongs to the post: leave it for the post's save.
+		if ( ( $post instanceof \WP_Post && ! in_array( $post->post_type, Meta::post_types(), true ) ) || ( $r['id'] > 0 && $r['id'] !== $post_id ) ) {
+			return;
+		}
+		self::$rendered = null;
 		if ( null !== $r['path'] ) {
 			update_post_meta( $post_id, Meta::PATH, wp_slash( $r['path'] ) );
 		}

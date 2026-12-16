@@ -22,7 +22,7 @@ use PPMD\Vendor\League\CommonMark\MarkdownConverter;
 final class Renderer {
 
 	/** Bump when the HTML produced for the same Markdown changes, so stored posts get re-rendered. */
-	public const VERSION = 1;
+	public const VERSION = 2;
 
 	/**
 	 * @param array{allow_html?:bool,resolver?:?callable,footnote_prefix?:string,drop_title?:string} $options

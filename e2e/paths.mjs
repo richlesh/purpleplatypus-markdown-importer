@@ -590,7 +590,8 @@ try {
 		'# Sizes\n\n![Alone](pics/s.svg)\n\n![Half](pics/s.svg){width=50%}\n\n' +
 		'![r1](pics/s.svg){width=9%}\n![r2](pics/s.svg){width=19%}\n![r3](pics/s.svg){width=29%}\n![r4](pics/s.svg){width=39%}\n\n' +
 		'Text with ![Inline wide](pics/p.png){width=300} inside.\n\n- ![Listed](pics/p.png){width=200}\n- ![Tiny](pics/p.png){width=64}\n\n' +
-		'| Cell |\n|---|\n| ![In table](pics/p.png){width=150} |\n';
+		// 200px: a table cell is as wide as its image, and images are at most 75% of it.
+		'| Cell |\n|---|\n| ![In table](pics/p.png){width=200} |\n';
 	const sizes = join( work, 'sizes' );
 	mkdirSync( join( sizes, 'pics' ), { recursive: true } );
 	writeFileSync( join( sizes, 'sizes.md' ), sizesMd );

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace PPMD;
 
 use PPMD\Support\ImageRefs;
+use PPMD\Support\SvgEntities;
 use PPMD\Vendor\enshrined\svgSanitize\Sanitizer;
 
 final class ImageImporter {
@@ -275,7 +276,8 @@ final class ImageImporter {
 		$sanitizer = new Sanitizer();
 		$sanitizer->removeRemoteReferences( true );
 		$sanitizer->removeXMLTag( true );
-		$clean = $sanitizer->sanitize( (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		// Entities that name the namespaces, as Adobe Illustrator writes them, are expanded first.
+		$clean = $sanitizer->sanitize( SvgEntities::expand( (string) file_get_contents( $path ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( ! is_string( $clean ) || '' === $clean ) {
 			return new \WP_Error( 'ppmd_svg_invalid', __( 'The SVG could not be read safely.', 'purpleplatypus-markdown-importer' ), array( 'status' => 415 ) );
 		}

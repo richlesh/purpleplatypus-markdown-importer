@@ -19,7 +19,7 @@ final class LinkIndex {
 	private static array $queued = array();
 
 	public static function hooks(): void {
-		add_action( 'deleted_post', array( self::class, 'on_deleted' ) );
+		add_action( 'deleted_post', array( self::class, 'on_deleted' ), 10, 2 );
 		add_action( 'added_post_meta', array( self::class, 'on_meta' ), 10, 3 );
 		add_action( 'updated_post_meta', array( self::class, 'on_meta' ), 10, 3 );
 		add_action( 'shutdown', array( self::class, 'flush' ) );
@@ -27,7 +27,7 @@ final class LinkIndex {
 
 	/**
 	 * While on, saving a post does not generate the posts that link to it again. A bulk import
-	 * switches it on and calls refresh_pending() once at the end.
+	 * switches it on and calls refresh_waiting_for() once at the end.
 	 */
 	public static function defer( bool $on ): void {
 		self::$defer = $on;
@@ -40,17 +40,28 @@ final class LinkIndex {
 	 */
 	public static function store( int $post_id, array $links ): void {
 		delete_post_meta( $post_id, Meta::LINKS_TO );
+		delete_post_meta( $post_id, Meta::WANTED );
+		$own     = (string) get_post_meta( $post_id, Meta::PATH, true );
 		$targets = array();
+		$wanted  = array();
 		$broken  = false;
 		foreach ( $links as $link ) {
 			if ( $link['resolved'] && $link['id'] > 0 ) {
 				$targets[ $link['id'] ] = true;
 			} else {
 				$broken = true;
+				// The path of the file it points to: a post made from that file resolves it.
+				$path = Support\LinkRefs::resolve( $own, $link['ref'] );
+				if ( '' !== $path ) {
+					$wanted[ $path ] = true;
+				}
 			}
 		}
 		foreach ( array_keys( $targets ) as $id ) {
 			add_post_meta( $post_id, Meta::LINKS_TO, $id );
+		}
+		foreach ( array_keys( $wanted ) as $path ) {
+			add_post_meta( $post_id, Meta::WANTED, wp_slash( $path ) );
 		}
 		if ( $broken ) {
 			update_post_meta( $post_id, Meta::BROKEN, 1 );
@@ -113,58 +124,72 @@ final class LinkIndex {
 		}
 	}
 
-	public static function on_deleted( int $post_id ): void {
-		if ( ! self::$defer && ! self::$busy ) {
-			self::refresh( $post_id );
+	/** Posts that link to a deleted post or page get their link back as written. */
+	public static function on_deleted( int $post_id, ?\WP_Post $post = null ): void {
+		if ( self::$defer || self::$busy || ! $post instanceof \WP_Post || ! in_array( $post->post_type, Meta::post_types(), true ) ) {
+			return;
 		}
+		self::rerender( self::query( array( self::links_to( $post_id ) ) ), $post_id );
 	}
 
 	/**
-	 * Generate again the posts that link to a post, and the posts that have links that could not
-	 * be resolved (the post may be what they were waiting for).
+	 * Generate again the posts that link to a post, and the posts with a link that matched no
+	 * file and points at that post's path (the post may be what they were waiting for).
 	 *
 	 * @return int Number of posts generated again.
 	 */
 	public static function refresh( int $target_id ): int {
-		return self::rerender(
-			self::query(
-				array(
-					'relation' => 'OR',
-					array(
-						'key'   => Meta::LINKS_TO,
-						'value' => $target_id,
-					),
-					array(
-						'key'     => Meta::BROKEN,
-						'compare' => 'EXISTS',
-					),
-				)
-			),
-			$target_id
+		$query = array( self::links_to( $target_id ) );
+		$path  = (string) get_post_meta( $target_id, Meta::PATH, true );
+		if ( '' !== $path ) {
+			$query[]           = self::wanting( array( $path ) );
+			$query['relation'] = 'OR';
+		}
+		return self::rerender( self::query( $query ), $target_id );
+	}
+
+	/**
+	 * After an import: generate again the posts imported earlier that have a link to one of the
+	 * imported files.
+	 *
+	 * @param list<int> $ids The imported posts, which are left out themselves.
+	 * @return int Number of posts generated again.
+	 */
+	public static function refresh_waiting_for( array $ids ): int {
+		$paths = array();
+		foreach ( $ids as $id ) {
+			$path = (string) get_post_meta( (int) $id, Meta::PATH, true );
+			if ( '' !== $path ) {
+				$paths[] = $path;
+			}
+		}
+		if ( ! $paths ) {
+			return 0;
+		}
+		$done = 0;
+		foreach ( array_chunk( array_values( array_unique( $paths ) ), 100 ) as $chunk ) {
+			$done += self::rerender( array_values( array_diff( self::query( array( self::wanting( $chunk ) ) ), $ids ) ), 0 );
+		}
+		return $done;
+	}
+
+	/** @return array<string,mixed> */
+	private static function links_to( int $id ): array {
+		return array(
+			'key'   => Meta::LINKS_TO,
+			'value' => $id,
 		);
 	}
 
 	/**
-	 * Generate again every post that has links that could not be resolved.
-	 *
-	 * @param list<int> $skip Posts to leave out, because they were just generated.
+	 * @param list<string> $paths File paths.
+	 * @return array<string,mixed>
 	 */
-	public static function refresh_pending( array $skip = array() ): int {
-		return self::rerender(
-			array_values(
-				array_diff(
-					self::query(
-						array(
-							array(
-								'key'     => Meta::BROKEN,
-								'compare' => 'EXISTS',
-							),
-						)
-					),
-					$skip
-				)
-			),
-			0
+	private static function wanting( array $paths ): array {
+		return array(
+			'key'     => Meta::WANTED,
+			'value'   => $paths,
+			'compare' => 'IN',
 		);
 	}
 

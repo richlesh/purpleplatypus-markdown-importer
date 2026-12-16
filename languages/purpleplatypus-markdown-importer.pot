@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T02:40:58+00:00\n"
-"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.5\n"
+"POT-Creation-Date: 2026-12-16T03:25:05+00:00\n"
+"Project-Id-Version: PurplePlatypus Markdown Importer 1.0.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/purpleplatypus_markdown_importer\n"
 "X-Domain: purpleplatypus-markdown-importer\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -60,7 +60,7 @@ msgid "You are not allowed to edit the post made from this file."
 msgstr ""
 
 #: src/BulkImporter.php:165
-#: src/Storage.php:170
+#: src/Storage.php:175
 msgid "This post has no imported Markdown."
 msgstr ""
 
@@ -108,27 +108,27 @@ msgstr ""
 msgid "Enlarged image"
 msgstr ""
 
-#: src/ImageImporter.php:141
+#: src/ImageImporter.php:142
 msgid "The image path is empty."
 msgstr ""
 
-#: src/ImageImporter.php:144
+#: src/ImageImporter.php:145
 msgid "The image is missing or larger than the limit."
 msgstr ""
 
-#: src/ImageImporter.php:220
+#: src/ImageImporter.php:221
 msgid "This image URL cannot be downloaded."
 msgstr ""
 
-#: src/ImageImporter.php:235
+#: src/ImageImporter.php:236
 msgid "The image could not be downloaded."
 msgstr ""
 
-#: src/ImageImporter.php:250
+#: src/ImageImporter.php:251
 msgid "Only PNG, JPG, GIF, WebP and SVG images can be imported."
 msgstr ""
 
-#: src/ImageImporter.php:280
+#: src/ImageImporter.php:282
 msgid "The SVG could not be read safely."
 msgstr ""
 
@@ -145,12 +145,12 @@ msgid "That post cannot be linked to."
 msgstr ""
 
 #. translators: %s: size limit, e.g. "5 MB".
-#: src/Storage.php:221
+#: src/Storage.php:226
 #, php-format
 msgid "The Markdown is larger than the limit of %s."
 msgstr ""
 
-#: src/Storage.php:228
+#: src/Storage.php:233
 msgid "The Markdown is not valid UTF-8."
 msgstr ""
 

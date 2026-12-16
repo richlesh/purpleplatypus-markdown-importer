@@ -19,6 +19,8 @@
  * _ppmd_link_state  array of the links found at the last render: ref, resolved, id, url.
  * _ppmd_links_to  One row per post this post links to (the post IDs).
  * _ppmd_links_broken  1 when the last render had a link that could not be resolved.
+ * _ppmd_links_wanted  One row per path that such a link points to, so the post is generated
+ *                 again when a post with that path appears.
  *
  * @package PPMD
  */
@@ -43,6 +45,7 @@ final class Meta {
 	public const LINK_STATE = '_ppmd_link_state';
 	public const LINKS_TO   = '_ppmd_links_to';
 	public const BROKEN     = '_ppmd_links_broken';
+	public const WANTED     = '_ppmd_links_wanted';
 
 	/** On attachments: sha256 of the stored file, so identical files are only stored once. */
 	public const ATTACHMENT_SHA = '_ppmd_sha256';

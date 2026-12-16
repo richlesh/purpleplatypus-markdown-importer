@@ -1,8 +1,10 @@
 /* Styles for Markdown imported by PurplePlatypus Markdown Importer.
    Colours come from the theme where possible; only structure is added here. */
 
+/* As in PurplePlatypus: images are at most three quarters of the text width. height: auto keeps
+   them in shape when that makes them narrower; a height set in the Markdown is in the style. */
 .ppmd-markdown img {
-	max-width: 100%;
+	max-width: 75%;
 	height: auto;
 }
 
@@ -57,8 +59,10 @@
 	}
 }
 
+/* In a row, each figure has its share of the width and the image fills it. */
 .ppmd-markdown .figure-row figure[style] img {
 	width: 100%;
+	max-width: 100%;
 	height: auto;
 }
 

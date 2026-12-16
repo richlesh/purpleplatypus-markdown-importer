@@ -30,6 +30,8 @@ final class ImageRenderer implements NodeRendererInterface {
 
 		$attrs = $node->data->get( 'attributes' );
 		$url   = $node->getUrl();
+		// A height the author set, such as {height=14}, and no width.
+		$height_only = isset( $attrs['height'] ) && ! isset( $attrs['width'] );
 
 		if ( RegexHelper::isLinkPotentiallyUnsafe( $url ) ) {
 			$attrs['src'] = '';
@@ -63,6 +65,12 @@ final class ImageRenderer implements NodeRendererInterface {
 				$style[] = $dim . ': ' . $value;
 				unset( $attrs[ $dim ] );
 			}
+		}
+		// The stylesheet's "height: auto" (which keeps images in shape when they shrink) wins over
+		// the height attribute, so a height without a width is set in the style as well. The
+		// width then follows from the image's shape.
+		if ( $height_only && isset( $attrs['height'] ) ) {
+			$style[] = 'height: ' . $attrs['height'] . 'px';
 		}
 		if ( $style ) {
 			$attrs['style'] = implode( '; ', $style );

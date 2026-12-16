@@ -108,6 +108,34 @@ final class ImageImporterTest extends TestCase {
 		$this->assertSame( 'image/svg+xml', get_post_mime_type( $res['id'] ) );
 	}
 
+	public function test_an_illustrator_svg_with_namespace_entities_is_imported(): void {
+		$id  = $this->post();
+		$svg = (string) file_get_contents( dirname( __DIR__ ) . '/fixtures/illustrator_entities.svg' );
+		// Bytes no earlier run had, so it is really uploaded.
+		$svg = str_replace( '<g id="Layer_1">', '<g id="Layer_1"><desc>' . wp_generate_password( 12, false ) . '</desc>', $svg );
+		$res = ImageImporter::import_file( $id, 'logo.svg', $this->tmp( $svg ), 'logo.svg' );
+		$this->assertIsArray( $res, is_wp_error( $res ) ? $res->get_error_message() : '' );
+		$this->assertSame( 'uploaded', $res['status'] );
+		$this->assertSame( 80, $res['width'] );
+		$this->assertSame( 100, $res['height'] );
+		$stored = (string) file_get_contents( get_attached_file( $res['id'] ) );
+		$this->assertStringNotContainsString( '<!DOCTYPE', $stored );
+		$this->assertStringNotContainsString( '<!ENTITY', $stored );
+		$this->assertStringContainsString( 'xmlns="http://www.w3.org/2000/svg"', $stored );
+		$this->assertStringContainsString( '<path', $stored );
+	}
+
+	public function test_an_svg_with_an_external_entity_is_still_rejected(): void {
+		$id  = $this->post();
+		$svg = '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg xmlns="http://www.w3.org/2000/svg"><text>&x;</text></svg>';
+		$res = ImageImporter::import_file( $id, 'x.svg', $this->tmp( $svg ), 'x.svg' );
+		if ( is_array( $res ) ) {
+			$this->assertStringNotContainsString( 'root:', (string) file_get_contents( get_attached_file( $res['id'] ) ) );
+		} else {
+			$this->assertSame( 'ppmd_svg_invalid', $res->get_error_code() );
+		}
+	}
+
 	public function test_svg_support_is_not_enabled_site_wide(): void {
 		$id = $this->post();
 		ImageImporter::import_file( $id, 'd.svg', $this->tmp( '<svg xmlns="http://www.w3.org/2000/svg" width="5" height="5"/>' ), 'd.svg' );

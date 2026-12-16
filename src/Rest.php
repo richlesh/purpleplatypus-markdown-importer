@@ -346,7 +346,7 @@ final class Rest {
 		}
 		$others = 0;
 		if ( $request['others'] ) {
-			$others = LinkIndex::refresh_pending( array_map( 'intval', (array) $request['skip'] ) );
+			$others = LinkIndex::refresh_waiting_for( array_map( 'intval', (array) $request['skip'] ) );
 		}
 		return array(
 			'posts'  => $out,

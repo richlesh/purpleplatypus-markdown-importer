@@ -128,8 +128,7 @@ final class LinkTest extends TestCase {
 			LinkIndex::defer( false );
 		}
 		$this->assertStringContainsString( 'href="b.md"', $this->content( $a ) );
-		// The site may hold other posts with unresolved links; at least this one is generated again.
-		$this->assertGreaterThanOrEqual( 1, LinkIndex::refresh_pending() );
+		$this->assertSame( 1, LinkIndex::refresh_waiting_for( array( $b ) ) );
 		$this->assertStringContainsString( 'href="' . get_permalink( $b ) . '"', $this->content( $a ) );
 	}
 
@@ -156,5 +155,38 @@ final class LinkTest extends TestCase {
 		$this->assertSame( (string) \PPMD\Markdown\Renderer::VERSION, (string) get_post_meta( $new, Meta::VERSION, true ) );
 		$this->assertTrue( LinkIndex::state( $new )[0]['resolved'] );
 		$this->assertStringContainsString( 'href="' . get_permalink( $new ) . '"', $this->content( $waiting ) );
+	}
+
+	public function test_only_posts_waiting_for_a_path_are_generated_again(): void {
+		$wants_b = $this->page( 'docs/a.md', "[b](b.md)\n", 'ppmd-link-a' );
+		$wants_z = $this->page( 'docs/y.md', "[z](z.md)\n", 'ppmd-link-y' );
+		$this->assertSame( array( 'docs/b.md' ), get_post_meta( $wants_b, Meta::WANTED ) );
+
+		$saved = array();
+		$count = static function ( int $id ) use ( &$saved ): void {
+			$saved[] = $id;
+		};
+		add_action( 'wp_after_insert_post', $count );
+		try {
+			$b = $this->page( 'docs/b.md', "# B\n", 'ppmd-link-b' );
+			$this->assertContains( $wants_b, $saved, 'the post waiting for docs/b.md is generated again' );
+			$this->assertNotContains( $wants_z, $saved, 'a post waiting for another path is left alone' );
+
+			// Deleting something that is not an imported post generates nothing again.
+			$saved = array();
+			$other = (int) wp_insert_post(
+				array(
+					'post_title'  => 'PPMD plain',
+					'post_status' => 'draft',
+				)
+			);
+			$saved = array();
+			wp_delete_post( $other, true );
+			$this->assertSame( array(), $saved );
+		} finally {
+			remove_action( 'wp_after_insert_post', $count );
+		}
+		$this->assertSame( array(), get_post_meta( $wants_b, Meta::WANTED ) );
+		$this->assertStringContainsString( 'href="' . get_permalink( $b ) . '"', $this->content( $wants_b ) );
 	}
 }

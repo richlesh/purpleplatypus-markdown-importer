@@ -205,7 +205,7 @@ final class FolderImporter {
 					$out['posts'][] = $done;
 				}
 			}
-			LinkIndex::refresh_pending( $ids );
+			LinkIndex::refresh_waiting_for( $ids );
 		} finally {
 			LinkIndex::defer( false );
 		}

@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,12 @@ Bundled in the plugin:
 
 == Changelog ==
 
+= 1.0.6 =
+* Images are at most three quarters of the text width, as in PurplePlatypus (images in a row of figures still fill their share).
+* Fixed: an image with only a height, such as `![tux](linux.svg){height=14}`, showed at its full size, because the stylesheet's `height: auto` overrode the height. The height is now set in the image's style as well. Pages are marked as made by an older version; save them, or run `wp ppmd rerender --outdated`, to regenerate them.
+* Faster saving and deleting on sites with many imported posts: only posts with a link to the changed post's file are generated again, and deleting media or other content no longer regenerates imported posts.
+* Fixed: SVG files exported by Adobe Illustrator, which declare their namespaces as entities in the DOCTYPE, were rejected with "The SVG could not be read safely." Plain-text entities are now expanded before the SVG is sanitized; any other entity declaration is still rejected.
+
 = 1.0.5 =
 * Bulk import: drop the project folder (or a ZIP file or files) on the page. Some browsers, such as DuckDuckGo, cannot choose a folder with the folder button.
 
@@ -179,6 +185,9 @@ Bundled in the plugin:
 * WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+Images with only a height and Adobe Illustrator SVGs import correctly; images are at most 75% of the text width, as in PurplePlatypus. Regenerate pages with `wp ppmd rerender --outdated` or by saving them.
 
 = 1.0.5 =
 Bulk import: drop the project folder on the page, for browsers whose folder button cannot choose a folder.

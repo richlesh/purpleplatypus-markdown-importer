@@ -9,7 +9,7 @@ use PPMD\Storage;
 
 final class UninstallTest extends TestCase {
 
-	private const KEYS = array( '_ppmd_source', '_ppmd_hash', '_ppmd_version', '_ppmd_features', '_ppmd_front', '_ppmd_file', '_ppmd_imported', '_ppmd_images', '_ppmd_drop_title', '_ppmd_sha256', '_ppmd_used_by', '_ppmd_path', '_ppmd_links', '_ppmd_link_state', '_ppmd_links_to', '_ppmd_links_broken' );
+	private const KEYS = array( '_ppmd_source', '_ppmd_hash', '_ppmd_version', '_ppmd_features', '_ppmd_front', '_ppmd_file', '_ppmd_imported', '_ppmd_images', '_ppmd_drop_title', '_ppmd_sha256', '_ppmd_used_by', '_ppmd_path', '_ppmd_links', '_ppmd_link_state', '_ppmd_links_to', '_ppmd_links_broken', '_ppmd_links_wanted' );
 
 	/** @var list<array<string,mixed>> The plugin's meta rows on the rest of the site, put back after the test. */
 	private array $saved = array();
