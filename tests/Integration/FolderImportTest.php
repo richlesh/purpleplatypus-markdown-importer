@@ -89,6 +89,19 @@ final class FolderImportTest extends TestCase {
 		$this->assertSame( array( 'skipped', 'skipped' ), array_column( $again['files'], 'status' ) );
 	}
 
+	public function test_the_front_matter_image_becomes_the_featured_image(): void {
+		$top = $this->dir . '/notes';
+		file_put_contents( $top . '/docs/guide.md', "---\nfeatured_image: img/p.png\n---\n# Guide\n\ntext\n" );
+		$out         = ( new FolderImporter( $top ) )->run( array( 'remote' => false ) );
+		$ids         = array_column( $out['files'], 'id', 'path' );
+		$this->posts = array_values( $ids );
+		$this->assertSame( 1, $out['images']['uploaded'] );
+		$thumb = (int) get_post_thumbnail_id( $ids['notes/docs/guide.md'] );
+		$this->assertGreaterThan( 0, $thumb );
+		$this->assertSame( $thumb, (int) ImageImporter::map( $ids['notes/docs/guide.md'] )['img/p.png']['id'] );
+		$this->assertSame( 0, (int) get_post_thumbnail_id( $ids['notes/index.md'] ) );
+	}
+
 	public function test_a_zip_is_imported(): void {
 		if ( ! class_exists( \ZipArchive::class ) ) {
 			$this->markTestSkipped( 'No zip extension.' );

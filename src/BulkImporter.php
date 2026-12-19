@@ -168,12 +168,33 @@ final class BulkImporter {
 		if ( is_wp_error( $done ) ) {
 			return $done;
 		}
+		self::set_featured_image( $id );
 		return array(
 			'id'       => $id,
 			'title'    => self::title( $id ),
 			'edit_url' => (string) get_edit_post_link( $id, 'raw' ),
 			'links'    => Rest::describe_links( LinkIndex::state( $id ) ),
 		);
+	}
+
+	/**
+	 * Use the image named by the front matter as the featured image, unless the post has one.
+	 * The image has been imported by now, like the others of the post.
+	 */
+	private static function set_featured_image( int $id ): void {
+		if ( has_post_thumbnail( $id ) ) {
+			return;
+		}
+		$front = get_post_meta( $id, Meta::FRONT, true );
+		$ref   = is_array( $front ) ? Markdown\Renderer::featured_ref( $front ) : '';
+		if ( '' === $ref ) {
+			return;
+		}
+		$entry = ImageImporter::map( $id )[ ImageRefs::normalize( $ref ) ] ?? null;
+		$image = (int) ( $entry['id'] ?? 0 );
+		if ( $image > 0 && wp_attachment_is_image( $image ) ) {
+			set_post_thumbnail( $id, $image );
+		}
 	}
 
 	/**

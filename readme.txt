@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 = Supported Markdown =
 
 * CommonMark with GitHub-flavored tables, task lists, strikethrough, autolinks and footnotes
-* YAML front matter (title, slug, description or excerpt, date, tags, categories)
+* YAML front matter (title, slug, description or excerpt, date, tags, categories, featured_image or image: a path relative to the Markdown file)
 * `++inserted++`, `~subscript~`, `^superscript^`
 * GitHub-style alerts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
 * Emoji shortcodes such as `:tada:`, using the gemoji names
@@ -148,6 +148,9 @@ Bundled in the plugin:
 * fflate 0.8.4 (MIT), compiled into the editor script
 
 == Changelog ==
+
+= 1.0.8 =
+* Front matter can set the featured image: `featured_image: images/cover.png` (or `image:`), a path relative to the Markdown file. The image is uploaded with the page's other images. The import dialog offers it as a value to copy into the post, and bulk imports and WP-CLI set it on posts that have no featured image.
 
 = 1.0.7 =
 * Raw HTML in Markdown: the `href` of an `<a>` that points at another Markdown file now links to the page made from that file, and the `src` of an `<img>` is uploaded and points at the Media Library copy, as for Markdown links and images. This applies to users who may post unfiltered HTML. Pages are marked as made by an older version; save them, or run `wp ppmd rerender --outdated`, to regenerate them.

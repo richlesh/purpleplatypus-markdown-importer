@@ -117,6 +117,17 @@ final class RendererTest extends TestCase {
 		$this->assertStringContainsString( '<h1', $r->html );
 	}
 
+	public function test_featured_image_from_front_matter_is_listed_with_the_images(): void {
+		$r = ( new Renderer() )->render( "---\nfeatured_image: img/cover.png\n---\n\n![a](img/a.png)" );
+		$this->assertSame( array( 'img/a.png', 'img/cover.png' ), $r->image_refs );
+
+		$r = ( new Renderer() )->render( "---\nimage: ./cover.png\n---\n\n![c](./cover.png)" );
+		$this->assertSame( array( './cover.png' ), $r->image_refs );
+
+		$r = ( new Renderer() )->render( "---\nimage: [a, b]\n---\n\ntext" );
+		$this->assertSame( array(), $r->image_refs );
+	}
+
 	public function test_invalid_front_matter_is_left_as_markdown(): void {
 		$r = ( new Renderer() )->render( "---\nfoo: [unclosed\n---\n\nText" );
 		$this->assertSame( array(), $r->front_matter );

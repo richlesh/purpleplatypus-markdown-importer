@@ -12,7 +12,7 @@ import {
 	TextControl,
 } from '@wordpress/components';
 import { applyMarkdown } from './apply';
-import { asObject, renderMarkdown } from './api';
+import { asObject, getInfo, renderMarkdown } from './api';
 import { collect, projectRoot, storedPath, toDataUrl } from './files';
 import { ImageTable, pickFiles } from './components';
 import LinkTable from './LinkTable';
@@ -28,6 +28,7 @@ const FIELD_LABELS = {
 	date: __( 'Date', 'purpleplatypus-markdown-importer' ),
 	tags: __( 'Tags', 'purpleplatypus-markdown-importer' ),
 	categories: __( 'Categories', 'purpleplatypus-markdown-importer' ),
+	featured_image: __( 'Featured image', 'purpleplatypus-markdown-importer' ),
 };
 
 const show = ( v ) => ( Array.isArray( v ) ? v.join( ', ' ) : String( v ) );
@@ -72,6 +73,7 @@ export default function ImportModal() {
 			excerpt: ed.getEditedPostAttribute( 'excerpt' ) || '',
 			tags: ed.getEditedPostAttribute( 'tags' ) || [],
 			categories: ed.getEditedPostAttribute( 'categories' ) || [],
+			featuredMedia: ed.getEditedPostAttribute( 'featured_media' ) || 0,
 			managed: !! meta._ppmd_source,
 			links: asObject( meta._ppmd_links ),
 			dropTitle: meta._ppmd_drop_title !== false,
@@ -139,6 +141,8 @@ export default function ImportModal() {
 				return ! current.tags.length;
 			case 'categories':
 				return current.categories.length <= 1;
+			case 'featured_image':
+				return ! current.featuredMedia;
 			default:
 				return false;
 		}
@@ -362,6 +366,28 @@ export default function ImportModal() {
 				slug,
 				onProgress: setProgress,
 			} );
+			// The featured image is one of the uploaded images: find it in the Media Library.
+			const featuredNotes = [];
+			if ( fields.featured_image ) {
+				const key = normalizeRef( fields.featured_image );
+				const info = await getInfo( current.postId );
+				const hit = ( info.images || [] ).find( ( i ) => i.ref === key );
+				if ( hit && hit.id ) {
+					fields.featured_media = hit.id;
+				} else {
+					featuredNotes.push(
+						sprintf(
+							/* translators: %s: image path */
+							__(
+								'Featured image "%s" was not found and was not set.',
+								'purpleplatypus-markdown-importer'
+							),
+							fields.featured_image
+						)
+					);
+				}
+				delete fields.featured_image;
+			}
 
 			setProgress(
 				__( 'Generating the page…', 'purpleplatypus-markdown-importer' )
@@ -392,7 +418,7 @@ export default function ImportModal() {
 				links: kept,
 			} );
 			bump();
-			setReport( { ...outcome, notes: [ ...pack.notes, ...notes ] } );
+			setReport( { ...outcome, notes: [ ...pack.notes, ...featuredNotes, ...notes ] } );
 			setStage( 'done' );
 		} catch ( e ) {
 			setError( e.message || String( e ) );

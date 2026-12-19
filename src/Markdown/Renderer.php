@@ -24,6 +24,20 @@ final class Renderer {
 	/** Bump when the HTML produced for the same Markdown changes, so stored posts get re-rendered. */
 	public const VERSION = 3;
 
+	/** Front matter keys that name the featured image, in order of preference. */
+	public const FEATURED_KEYS = array( 'featured_image', 'image' );
+
+	/** The featured image path written in the front matter, or ''. */
+	public static function featured_ref( array $front ): string {
+		foreach ( self::FEATURED_KEYS as $key ) {
+			$value = $front[ $key ] ?? null;
+			if ( is_string( $value ) && '' !== trim( $value ) && 1 !== preg_match( '/[\x00-\x1f\x7f]/', trim( $value ) ) ) {
+				return trim( $value );
+			}
+		}
+		return '';
+	}
+
 	/**
 	 * @param array{allow_html?:bool,resolver?:?callable,footnote_prefix?:string,drop_title?:string} $options
 	 *        allow_html: pass raw HTML through (only for users who may post unfiltered HTML).
@@ -83,6 +97,12 @@ final class Renderer {
 
 		$html = trim( (string) ( new MarkdownConverter( $env ) )->convert( $text ) );
 		$html = $math->restore( $html );
+
+		// The featured image is uploaded with the images of the page, from the same folder.
+		$featured = self::featured_ref( $front );
+		if ( '' !== $featured && ! in_array( $featured, $ctx->image_refs, true ) ) {
+			$ctx->image_refs[] = $featured;
+		}
 
 		return new RenderResult(
 			$html,
