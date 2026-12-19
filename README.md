@@ -35,6 +35,22 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 - Mermaid diagrams in `mermaid` code blocks
 - Image attributes such as `{width=50%}` or `{height=100}`, captions from the alt text, and rows of images side by side
 
+Example front matter:
+
+```yaml
+---
+title: My first post
+slug: my-first-post
+description: A short summary, used as the excerpt.
+date: 2025-03-14 09:30
+tags: [php, wordpress]
+categories: [Tutorials, News]
+featured_image: images/cover.png
+---
+```
+
+All fields are optional. `description` can also be written `excerpt`, `image` is an alias of `featured_image`, and `tag` and `category` are aliases of `tags` and `categories`. Tags and categories can be a list in either YAML notation (`[a, b]` on one line, or one `- item` per line) or a comma-separated string (`tags: php, wordpress`). Missing tags are created; categories must already exist. Without a `title`, the first `# Heading` is used.
+
 |   |   |
 |---|---|
 | <p align="center"><img src="wporg-assets/screenshot-2.png" alt="" width="100%"><br><em>Markdown Import Dialog</em></p> | <p align="center"><img src="wporg-assets/screenshot-3.png" alt="" width="100%"><br><em>Markdown Editor with Live Preview</em></p> |

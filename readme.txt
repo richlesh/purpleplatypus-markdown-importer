@@ -37,6 +37,22 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 * Images with `{width=50%}` or `{height=100}` attributes, captions from the alt text, and rows of images side by side
 * Right-click (Control-click on a Mac) an image or Mermaid diagram on the page to enlarge it, with zoom, drag to pan, fit to window and a Download button
 
+Example front matter:
+
+```
+---
+title: My first post
+slug: my-first-post
+description: A short summary, used as the excerpt.
+date: 2025-03-14 09:30
+tags: [php, wordpress]
+categories: [Tutorials, News]
+featured_image: images/cover.png
+---
+```
+
+All fields are optional. `description` can also be written `excerpt`, `image` is an alias of `featured_image`, and `tag` and `category` are aliases of `tags` and `categories`. Tags and categories can be a list in either YAML notation (`[a, b]` on one line, or one `- item` per line) or a comma-separated string (`tags: php, wordpress`). Missing tags are created; categories must already exist. Without a `title`, the first `# Heading` is used.
+
 = Where the buttons are =
 
 Open a post or page in the block editor. The **Markdown** button in the top bar (the PurplePlatypus mascot) opens a sidebar with Import, Edit Markdown, Preview and Download. The import dialog is also in the editor's Options menu (⋮), under **Panels → Markdown Import…**.
