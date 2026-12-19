@@ -213,6 +213,12 @@ Bundled in the plugin:
 
 == Upgrade Notice ==
 
+= 1.0.9 =
+Front matter can set the post author (`author: jane`, matched by login, email or display name) and, since 1.0.8, the featured image (`featured_image: images/cover.png`). No pages need to be regenerated.
+
+= 1.0.8 =
+Front matter can set the featured image (`featured_image: images/cover.png`, a path relative to the Markdown file). No pages need to be regenerated.
+
 = 1.0.7 =
 Links and images written as raw HTML (`<a href="other.md">`, `<img src="a.png">`) now point at the imported pages and uploaded images. Regenerate pages with `wp ppmd rerender --outdated` or by saving them.
 
