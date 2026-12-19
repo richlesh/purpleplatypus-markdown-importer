@@ -26,7 +26,7 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 ### Supported Markdown
 
 - CommonMark with GitHub-flavored tables, task lists, strikethrough, autolinks and footnotes
-- YAML front matter
+- YAML front matter (title, slug, description or excerpt, date, tags, categories, featured_image or image: a path relative to the Markdown file)
 - `++inserted++`, `~subscript~`, `^superscript^`
 - GitHub-style alerts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
 - Emoji shortcodes such as `:tada:`, using the gemoji names

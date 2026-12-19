@@ -21,6 +21,7 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 * **The images follow the slug.** If the slug changes, the images move to the new folder and the page is generated again with their new addresses.
 * **Import many files at once** under Tools → Markdown Bulk Import. Each Markdown file becomes a draft post or page. Before importing, a list shows each file, the slug it will get and the post it was imported as before, with a checkbox to replace that post or skip the file.
 * **Links between Markdown files** such as `[Setup](docs/setup.md#install)` point at the page made from that file, and follow it when its slug changes. A link that matches no imported file stays as written and is flagged, and you can choose a post or page of the site for it.
+* **Front matter** can fill the post's title, slug, excerpt, date, tags, categories and featured image. The featured image is a path relative to the Markdown file, set with `featured_image:` or `image:` (for example `featured_image: images/cover.png`); it is uploaded with the page's other images. The import dialog shows each value with a checkbox. Bulk imports set the featured image only on posts that have none.
 * **A first `# Title` heading that repeats the post title is left out** of the page, because the theme shows the title already. A switch in the sidebar turns this off.
 
 = Supported Markdown =
@@ -150,7 +151,7 @@ Bundled in the plugin:
 == Changelog ==
 
 = 1.0.8 =
-* Front matter can set the featured image: `featured_image: images/cover.png` (or `image:`), a path relative to the Markdown file. The image is uploaded with the page's other images. The import dialog offers it as a value to copy into the post, and bulk imports and WP-CLI set it on posts that have no featured image.
+* Front matter can set the featured image: `featured_image: images/cover.png` (or `image:`), a path relative to the Markdown file. The image is uploaded with the page's other images. The import dialog offers it as a value to copy into the post. Bulk imports, folder imports and WP-CLI set it only on posts that have no featured image.
 
 = 1.0.7 =
 * Raw HTML in Markdown: the `href` of an `<a>` that points at another Markdown file now links to the page made from that file, and the `src` of an `<img>` is uploaded and points at the Media Library copy, as for Markdown links and images. This applies to users who may post unfiltered HTML. Pages are marked as made by an older version; save them, or run `wp ppmd rerender --outdated`, to regenerate them.
