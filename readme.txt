@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,13 +21,13 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 * **The images follow the slug.** If the slug changes, the images move to the new folder and the page is generated again with their new addresses.
 * **Import many files at once** under Tools → Markdown Bulk Import. Each Markdown file becomes a draft post or page. Before importing, a list shows each file, the slug it will get and the post it was imported as before, with a checkbox to replace that post or skip the file.
 * **Links between Markdown files** such as `[Setup](docs/setup.md#install)` point at the page made from that file, and follow it when its slug changes. A link that matches no imported file stays as written and is flagged, and you can choose a post or page of the site for it.
-* **Front matter** can fill the post's title, slug, excerpt, date, tags, categories and featured image. The featured image is a path relative to the Markdown file, set with `featured_image:` or `image:` (for example `featured_image: images/cover.png`); it is uploaded with the page's other images. The import dialog shows each value with a checkbox. Bulk imports set the featured image only on posts that have none.
+* **Front matter** can fill the post's title, slug, excerpt, date, author, tags, categories and featured image. The featured image is a path relative to the Markdown file, set with `featured_image:` or `image:` (for example `featured_image: images/cover.png`); it is uploaded with the page's other images. The import dialog shows each value with a checkbox. Bulk imports set the featured image only on posts that have none.
 * **A first `# Title` heading that repeats the post title is left out** of the page, because the theme shows the title already. A switch in the sidebar turns this off.
 
 = Supported Markdown =
 
 * CommonMark with GitHub-flavored tables, task lists, strikethrough, autolinks and footnotes
-* YAML front matter (title, slug, description or excerpt, date, tags, categories, featured_image or image: a path relative to the Markdown file)
+* YAML front matter (title, slug, description or excerpt, date, author, tags, categories, featured_image or image: a path relative to the Markdown file)
 * `++inserted++`, `~subscript~`, `^superscript^`
 * GitHub-style alerts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
 * Emoji shortcodes such as `:tada:`, using the gemoji names
@@ -45,13 +45,14 @@ title: My first post
 slug: my-first-post
 description: A short summary, used as the excerpt.
 date: 2025-03-14 09:30
+author: jane
 tags: [php, wordpress]
 categories: [Tutorials, News]
 featured_image: images/cover.png
 ---
 ```
 
-All fields are optional. `description` can also be written `excerpt`, `image` is an alias of `featured_image`, and `tag` and `category` are aliases of `tags` and `categories`. Tags and categories can be a list in either YAML notation (`[a, b]` on one line, or one `- item` per line) or a comma-separated string (`tags: php, wordpress`). Missing tags are created; categories must already exist. Without a `title`, the first `# Heading` is used.
+All fields are optional. `description` can also be written `excerpt`, `image` is an alias of `featured_image`, and `tag` and `category` are aliases of `tags` and `categories`. Tags and categories can be a list in either YAML notation (`[a, b]` on one line, or one `- item` per line) or a comma-separated string (`tags: php, wordpress`). Missing tags are created; categories must already exist. Without a `title`, the first `# Heading` is used. `author` is a user's login, email address or display name, tried in that order. It needs permission to edit other people's posts, and a name that matches no single user is skipped with a note. Existing posts keep their author on bulk re-import.
 
 = Where the buttons are =
 
@@ -165,6 +166,9 @@ Bundled in the plugin:
 * fflate 0.8.4 (MIT), compiled into the editor script
 
 == Changelog ==
+
+= 1.0.9 =
+* Front matter can set the post author: `author: jane`, matched to a user by login, then email address, then display name. The import dialog offers it as a value to copy into the post, and new posts from bulk imports, folder imports and WP-CLI get that author. It needs permission to edit other people's posts; a name that matches no single user is skipped with a note.
 
 = 1.0.8 =
 * Front matter can set the featured image: `featured_image: images/cover.png` (or `image:`), a path relative to the Markdown file. The image is uploaded with the page's other images. The import dialog offers it as a value to copy into the post. Bulk imports, folder imports and WP-CLI set it only on posts that have no featured image.

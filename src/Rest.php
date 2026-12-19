@@ -236,14 +236,17 @@ final class Rest {
 			is_string( $path ) ? Meta::sanitize_path( $path ) : null,
 			is_array( $links ) ? Meta::sanitize_links( $links ) : null
 		);
-		$images = BulkImporter::describe_images( $result->image_refs, $post_id );
+		$images    = BulkImporter::describe_images( $result->image_refs, $post_id );
+		$suggested = FrontMatter::suggest( $result->front_matter, $result->title );
+		$author    = isset( $suggested['author'] ) ? Author::resolve( $suggested['author'], $post_id > 0 ? (string) get_post_type( $post_id ) : 'post' ) : null;
 		return array(
 			'html'          => $result->html,
 			'features'      => $result->features,
 			'title'         => $result->title,
 			'title_dropped' => $result->title_dropped,
 			'front_matter'  => $result->front_matter,
-			'suggested'     => FrontMatter::suggest( $result->front_matter, $result->title ),
+			'suggested'     => $suggested,
+			'author'        => $author,
 			'images'        => $images,
 			'links'         => self::describe_links( $result->links ),
 		);

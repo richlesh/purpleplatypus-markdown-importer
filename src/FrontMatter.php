@@ -14,7 +14,7 @@ final class FrontMatter {
 	/**
 	 * @param array<string,mixed> $front Front matter from the Markdown.
 	 * @param string              $h1    Text of the first level-1 heading, used as the title fallback.
-	 * @return array{title?:string,slug?:string,excerpt?:string,date?:string,tags?:list<string>,categories?:list<string>,featured_image?:string}
+	 * @return array{title?:string,slug?:string,excerpt?:string,date?:string,tags?:list<string>,categories?:list<string>,featured_image?:string,author?:string}
 	 */
 	public static function suggest( array $front, string $h1 = '' ): array {
 		$out = array();
@@ -52,6 +52,10 @@ final class FrontMatter {
 		$cats = self::terms( $front['categories'] ?? ( $front['category'] ?? array() ) );
 		if ( $cats ) {
 			$out['categories'] = $cats;
+		}
+		$author = self::text( $front['author'] ?? '' );
+		if ( '' !== $author ) {
+			$out['author'] = $author;
 		}
 		$featured = Markdown\Renderer::featured_ref( $front );
 		if ( '' !== $featured ) {

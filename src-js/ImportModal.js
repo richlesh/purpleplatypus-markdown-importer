@@ -28,6 +28,7 @@ const FIELD_LABELS = {
 	date: __( 'Date', 'purpleplatypus-markdown-importer' ),
 	tags: __( 'Tags', 'purpleplatypus-markdown-importer' ),
 	categories: __( 'Categories', 'purpleplatypus-markdown-importer' ),
+	author: __( 'Author', 'purpleplatypus-markdown-importer' ),
 	featured_image: __( 'Featured image', 'purpleplatypus-markdown-importer' ),
 };
 
@@ -143,6 +144,8 @@ export default function ImportModal() {
 				return current.categories.length <= 1;
 			case 'featured_image':
 				return ! current.featuredMedia;
+			case 'author':
+				return true;
 			default:
 				return false;
 		}
@@ -366,12 +369,23 @@ export default function ImportModal() {
 				slug,
 				onProgress: setProgress,
 			} );
+			const authorNotes = [];
+			if ( fields.author ) {
+				if ( analysis.author?.id ) {
+					fields.author_id = analysis.author.id;
+				} else if ( analysis.author?.note ) {
+					authorNotes.push( analysis.author.note );
+				}
+				delete fields.author;
+			}
 			// The featured image is one of the uploaded images: find it in the Media Library.
 			const featuredNotes = [];
 			if ( fields.featured_image ) {
 				const key = normalizeRef( fields.featured_image );
 				const info = await getInfo( current.postId );
-				const hit = ( info.images || [] ).find( ( i ) => i.ref === key );
+				const hit = ( info.images || [] ).find(
+					( i ) => i.ref === key
+				);
 				if ( hit && hit.id ) {
 					fields.featured_media = hit.id;
 				} else {
@@ -418,7 +432,15 @@ export default function ImportModal() {
 				links: kept,
 			} );
 			bump();
-			setReport( { ...outcome, notes: [ ...pack.notes, ...featuredNotes, ...notes ] } );
+			setReport( {
+				...outcome,
+				notes: [
+					...pack.notes,
+					...featuredNotes,
+					...authorNotes,
+					...notes,
+				],
+			} );
 			setStage( 'done' );
 		} catch ( e ) {
 			setError( e.message || String( e ) );

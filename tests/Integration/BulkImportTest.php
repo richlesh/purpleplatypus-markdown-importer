@@ -89,6 +89,47 @@ final class BulkImportTest extends TestCase {
 		$this->assertSame( array(), array_values( array_filter( $links[ $b['id'] ], static fn( $l ) => ! $l['resolved'] ) ) );
 	}
 
+	public function test_the_front_matter_author_is_found_by_login_email_or_display_name(): void {
+		$tag    = strtolower( wp_generate_password( 6, false ) );
+		$users  = array();
+		$logins = array(
+			'login' => "ppmd_a_{$tag}",
+			'email' => "ppmd_b_{$tag}",
+			'name'  => "ppmd_c_{$tag}",
+		);
+		foreach ( $logins as $k => $login ) {
+			$users[ $k ] = (int) wp_insert_user(
+				array(
+					'user_login'   => $login,
+					'user_email'   => "{$login}@example.com",
+					'user_pass'    => wp_generate_password(),
+					'role'         => 'author',
+					'display_name' => 'name' === $k ? "Pat Display {$tag}" : $login,
+				)
+			);
+		}
+		$a = $this->import( 'a/login.md', "---\nauthor: {$logins['login']}\n---\n# One\n" );
+		$b = $this->import( 'a/email.md', "---\nauthor: ppmd_b_{$tag}@example.com\n---\n# Two\n" );
+		$c = $this->import( 'a/name.md', "---\nauthor: Pat Display {$tag}\n---\n# Three\n" );
+		$d = $this->import( 'a/none.md', "---\nauthor: nobody-{$tag}\n---\n# Four\n" );
+		$this->assertSame( $users['login'], (int) get_post_field( 'post_author', $a['id'] ) );
+		$this->assertSame( $users['email'], (int) get_post_field( 'post_author', $b['id'] ) );
+		$this->assertSame( $users['name'], (int) get_post_field( 'post_author', $c['id'] ) );
+		$this->assertSame( $this->admin, (int) get_post_field( 'post_author', $d['id'] ) );
+		$this->assertStringContainsString( "nobody-{$tag}", $d['notes'][0] );
+
+		// Someone who may not edit other people's posts cannot hand a post to another user.
+		wp_set_current_user( $users['login'] );
+		$e = $this->import( 'a/denied.md', "---\nauthor: {$logins['email']}\n---\n# Five\n" );
+		$this->assertSame( $users['login'], (int) get_post_field( 'post_author', $e['id'] ) );
+		$this->assertNotSame( array(), $e['notes'] );
+		wp_set_current_user( $this->admin );
+
+		foreach ( $users as $uid ) {
+			wp_delete_user( $uid );
+		}
+	}
+
 	public function test_a_file_that_was_imported_before_is_updated_or_skipped(): void {
 		$a = $this->import( 'docs/a.md', "# One\n\nfirst\n", array( 'post_type' => 'page' ) );
 		$this->assertSame( 'page', get_post_type( $a['id'] ) );

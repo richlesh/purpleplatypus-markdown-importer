@@ -82,6 +82,14 @@ final class BulkImporter {
 			$args['post_date']     = $local;
 			$args['post_date_gmt'] = get_gmt_from_date( $local );
 		}
+		if ( isset( $suggested['author'] ) ) {
+			$author = Author::resolve( $suggested['author'], $post_type );
+			if ( $author['id'] > 0 ) {
+				$args['post_author'] = $author['id'];
+			} else {
+				$notes[] = $author['note'];
+			}
+		}
 		$id = wp_insert_post( wp_slash( $args ), true );
 		if ( is_wp_error( $id ) ) {
 			return $id;

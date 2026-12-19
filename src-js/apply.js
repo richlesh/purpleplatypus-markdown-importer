@@ -64,7 +64,7 @@ export async function refreshBlock( postId ) {
  * @param {string}  o.markdown Markdown source, exactly as read.
  * @param {string}  o.html     Rendered HTML to show in the block.
  * @param {string=} o.file     File name, when imported from a file.
- * @param {Object=} o.fields   Post fields to set: title, slug, excerpt, date, tags (names), categories (names), featured_media (attachment ID).
+ * @param {Object=} o.fields   Post fields to set: title, slug, excerpt, date, tags (names), categories (names), featured_media (attachment ID), author_id (user ID).
  * @param {boolean=} o.dropTitle Whether a first heading that repeats the title is left out of the page.
  * @param {string=}  o.path      Path of the Markdown file within the import, to resolve links to other files.
  * @param {Object=}  o.links     The user's choices for links, link key => post ID.
@@ -102,6 +102,9 @@ export async function applyMarkdown( {
 		if ( fields[ key ] ) {
 			edits[ key ] = fields[ key ];
 		}
+	}
+	if ( fields.author_id ) {
+		edits.author = fields.author_id;
 	}
 	if ( fields.featured_media ) {
 		edits.featured_media = fields.featured_media;

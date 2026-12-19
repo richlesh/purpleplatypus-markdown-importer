@@ -16,7 +16,7 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 - **Import from the block editor**, together with the images: choose the Markdown file and its images, the folder that holds them, a ZIP file or a TextPack (`.textpack`, which PurplePlatypus exports). Image paths such as `images/a.png` and `../shared/b.svg` are resolved relative to the Markdown file.
 - **Import many files at once** under **Tools → Markdown Bulk Import**: drop the project folder on the page, or choose a folder, several files, a ZIP file or a TextPack. Some browsers, such as DuckDuckGo, can't choose a folder with the folder button; dropping the folder works instead. Each file is stored with a path that starts with the project folder's name, such as `project1/docs/setup.md`, so `project1/index.md` and `project2/index.md` become separate posts. The folder name can be changed before importing, for example to a folder's old name after renaming it. A list shows each Markdown file, the slug it will get, and the post or page it was imported as before, if any, with a checkbox to replace that post or skip the file. New files become drafts (posts by default, or pages).
 - **Links between Markdown files**, such as `[Setup](docs/setup.md#install)`, point at the page made from that file, with the `#fragment` kept. They are resolved against the Markdown file's path and follow the target's slug when it changes. A link that matches no imported file stays as written and is flagged in the import dialog, the Markdown sidebar and the bulk import report, where you can choose a post or page of the site for it.
-- **Front matter** can fill the post's title, slug, excerpt, date, tags, categories and featured image. The featured image is a path relative to the Markdown file, set with `featured_image:` or `image:` (for example `featured_image: images/cover.png`); it is uploaded with the page's other images. The import dialog shows each value with a checkbox. Bulk imports set the featured image only on posts that have none.
+- **Front matter** can fill the post's title, slug, excerpt, date, author, tags, categories and featured image. The featured image is a path relative to the Markdown file, set with `featured_image:` or `image:` (for example `featured_image: images/cover.png`); it is uploaded with the page's other images. The import dialog shows each value with a checkbox. Bulk imports set the featured image only on posts that have none.
 - **The Markdown is stored as written**, in post meta, and kept in post revisions. Edit it in WordPress with a live preview, re-import a new version, or download it.
 - **The page is generated when you save** and stored in the post content. Visitors get the stored HTML; nothing is converted on page views.
 - **Images go to the Media Library**, in a folder named after the post's slug (`uploads/my-post/`). PNG, JPG, GIF (including animated GIFs), WebP and SVG are supported; SVG files are sanitized. Each image is stored once and reused across posts, without resized copies, and moves with the post when its slug changes.
@@ -26,7 +26,7 @@ Write in [PurplePlatypus](https://www.glowingcat.com/PurplePlatypus.html), a Mar
 ### Supported Markdown
 
 - CommonMark with GitHub-flavored tables, task lists, strikethrough, autolinks and footnotes
-- YAML front matter (title, slug, description or excerpt, date, tags, categories, featured_image or image: a path relative to the Markdown file)
+- YAML front matter (title, slug, description or excerpt, date, author, tags, categories, featured_image or image: a path relative to the Markdown file)
 - `++inserted++`, `~subscript~`, `^superscript^`
 - GitHub-style alerts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
 - Emoji shortcodes such as `:tada:`, using the gemoji names
@@ -43,13 +43,14 @@ title: My first post
 slug: my-first-post
 description: A short summary, used as the excerpt.
 date: 2025-03-14 09:30
+author: jane
 tags: [php, wordpress]
 categories: [Tutorials, News]
 featured_image: images/cover.png
 ---
 ```
 
-All fields are optional. `description` can also be written `excerpt`, `image` is an alias of `featured_image`, and `tag` and `category` are aliases of `tags` and `categories`. Tags and categories can be a list in either YAML notation (`[a, b]` on one line, or one `- item` per line) or a comma-separated string (`tags: php, wordpress`). Missing tags are created; categories must already exist. Without a `title`, the first `# Heading` is used.
+All fields are optional. `description` can also be written `excerpt`, `image` is an alias of `featured_image`, and `tag` and `category` are aliases of `tags` and `categories`. Tags and categories can be a list in either YAML notation (`[a, b]` on one line, or one `- item` per line) or a comma-separated string (`tags: php, wordpress`). Missing tags are created; categories must already exist. Without a `title`, the first `# Heading` is used. `author` is a user's login, email address or display name, tried in that order. It needs permission to edit other people's posts, and a name that matches no single user is skipped with a note. Existing posts keep their author on bulk re-import.
 
 |   |   |
 |---|---|
