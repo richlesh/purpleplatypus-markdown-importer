@@ -281,4 +281,27 @@ final class RendererTest extends TestCase {
 		}
 		return $out;
 	}
+
+	public function test_raw_html_links_and_images_are_mapped(): void {
+		$md  = "<table><tr><td><a href=\"b.md#x\">Next</a></td><td><a href='c.md'>No match</a></td></tr></table>\n\n<img src=\"pics/a b.png\" alt=\"x\">\n\n`<a href=\"b.md\">`";
+		$res = ( new Renderer() )->render(
+			$md,
+			array(
+				'allow_html'    => true,
+				'link_resolver' => static fn( string $h ): ?array => 'b.md#x' === $h ? array( 'url' => 'https://e.test/b/#x', 'id' => 5 ) : null,
+				'resolver'      => static fn( string $s ): ?array => 'pics/a b.png' === $s ? array( 'url' => 'https://e.test/a.png' ) : null,
+			)
+		);
+		$this->assertStringContainsString( '<a href="https://e.test/b/#x">Next</a>', $res->html );
+		$this->assertStringContainsString( "<a href='c.md'>", $res->html );
+		$this->assertStringContainsString( 'src="https://e.test/a.png"', $res->html );
+		$this->assertStringContainsString( '&lt;a href=&quot;b.md&quot;&gt;', $res->html );
+		$this->assertSame( array( 'pics/a b.png' ), $res->image_refs );
+		$this->assertCount( 2, $res->links );
+	}
+
+	public function test_raw_html_untouched_when_not_allowed(): void {
+		$res = ( new Renderer() )->render( '<img src="a.png">', array( 'allow_html' => false ) );
+		$this->assertSame( array(), $res->image_refs );
+	}
 }

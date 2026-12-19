@@ -26,6 +26,8 @@ use PPMD\Vendor\League\CommonMark\Event\DocumentParsedEvent;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Block\Heading;
+use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
+use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Inline\HtmlInline;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Inline\Code;
 use PPMD\Support\LinkRefs;
 use PPMD\Vendor\League\CommonMark\Extension\CommonMark\Node\Inline\Image;
@@ -67,12 +69,15 @@ final class Extension implements ExtensionInterface {
 		$headings = array();
 		$quotes   = array();
 		$links    = array();
+		$raw      = array();
 
 		foreach ( $document->iterator() as $node ) {
 			if ( $node instanceof Image ) {
 				$images[] = $node;
 			} elseif ( $node instanceof Link ) {
 				$links[] = $node;
+			} elseif ( $node instanceof HtmlBlock || $node instanceof HtmlInline ) {
+				$raw[] = $node;
 			} elseif ( $node instanceof Heading ) {
 				$headings[] = $node;
 			} elseif ( $node instanceof BlockQuote ) {
@@ -97,6 +102,11 @@ final class Extension implements ExtensionInterface {
 		foreach ( $links as $link ) {
 			$this->resolveLink( $link );
 		}
+		if ( $this->ctx->allow_html ) {
+			foreach ( $raw as $node ) {
+				$node->setLiteral( $this->rewriteRawHtml( $node->getLiteral() ) );
+			}
+		}
 		foreach ( $quotes as $quote ) {
 			$this->convertAlert( $quote );
 		}
@@ -109,9 +119,16 @@ final class Extension implements ExtensionInterface {
 	 * is one. Otherwise it stays as written and is listed as unresolved.
 	 */
 	private function resolveLink( Link $link ): void {
-		$href = $link->getUrl();
+		$url = $this->linkTarget( $link->getUrl() );
+		if ( null !== $url ) {
+			$link->setUrl( $url );
+		}
+	}
+
+	/** The address a document link points at, or null when it is not one or matches no post. */
+	private function linkTarget( string $href ): ?string {
 		if ( ! LinkRefs::is_doc_link( $href ) ) {
-			return;
+			return null;
 		}
 		if ( ! isset( $this->ctx->links[ $href ] ) ) {
 			$hit                       = $this->ctx->resolve_link( $href );
@@ -122,9 +139,55 @@ final class Extension implements ExtensionInterface {
 				'url'      => (string) ( $hit['url'] ?? '' ),
 			);
 		}
-		if ( $this->ctx->links[ $href ]['resolved'] ) {
-			$link->setUrl( $this->ctx->links[ $href ]['url'] );
+		return $this->ctx->links[ $href ]['resolved'] ? $this->ctx->links[ $href ]['url'] : null;
+	}
+
+	/**
+	 * In raw HTML, the href of an <a> that points at another Markdown file and the src of an <img>
+	 * are mapped the same way as Markdown links and images. Values that match nothing stay as written.
+	 */
+	private function rewriteRawHtml( string $html ): string {
+		if ( ! str_contains( $html, '<' ) ) {
+			return $html;
 		}
+		return (string) preg_replace_callback(
+			'/<(a|img)(\s[^<>]*)?>/i',
+			function ( array $m ): string {
+				$is_link = 'a' === strtolower( $m[1] );
+				$attr    = $is_link ? 'href' : 'src';
+				$pattern = '/(\s' . $attr . '\s*=\s*)(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+))/i';
+				return (string) preg_replace_callback(
+					$pattern,
+					function ( array $a ) use ( $is_link ): string {
+						$raw   = $a[2] ?? '';
+						$raw   = '' !== $raw ? $raw : ( $a[3] ?? '' );
+						$raw   = '' !== $raw ? $raw : ( $a[4] ?? '' );
+						$value = html_entity_decode( $raw, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+						$url   = $is_link ? $this->linkTarget( $value ) : $this->imageTarget( $value );
+						if ( null === $url ) {
+							return $a[0];
+						}
+						return $a[1] . '"' . htmlspecialchars( $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . '"';
+					},
+					$m[0],
+					1
+				);
+			},
+			$html
+		);
+	}
+
+	/** The address of the uploaded copy of a relative image, or null. The image is also listed for upload. */
+	private function imageTarget( string $src ): ?string {
+		$src = trim( $src );
+		if ( '' === $src || '/' === $src[0] || '\\' === $src[0] || 1 === preg_match( '#^[a-z][a-z0-9+.-]*:#i', $src ) ) {
+			return null;
+		}
+		if ( ! in_array( $src, $this->ctx->image_refs, true ) ) {
+			$this->ctx->image_refs[] = $src;
+		}
+		$res = $this->ctx->resolve( $src );
+		return $res['url'] ?? null;
 	}
 
 	/** Text of a heading as commonmark-java reads it for ids: text and code literals joined. */

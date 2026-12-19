@@ -4,7 +4,7 @@ Tags: markdown, import, mermaid, mathjax, gfm
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,9 @@ Bundled in the plugin:
 
 == Changelog ==
 
+= 1.0.7 =
+* Raw HTML in Markdown: the `href` of an `<a>` that points at another Markdown file now links to the page made from that file, and the `src` of an `<img>` is uploaded and points at the Media Library copy, as for Markdown links and images. This applies to users who may post unfiltered HTML. Pages are marked as made by an older version; save them, or run `wp ppmd rerender --outdated`, to regenerate them.
+
 = 1.0.6 =
 * Images are at most three quarters of the text width, as in PurplePlatypus (images in a row of figures still fill their share).
 * Fixed: an image with only a height, such as `![tux](linux.svg){height=14}`, showed at its full size, because the stylesheet's `height: auto` overrode the height. The height is now set in the image's style as well. Pages are marked as made by an older version; save them, or run `wp ppmd rerender --outdated`, to regenerate them.
@@ -185,6 +188,9 @@ Bundled in the plugin:
 * WP-CLI command `wp ppmd rerender` regenerates pages after an update.
 
 == Upgrade Notice ==
+
+= 1.0.7 =
+Links and images written as raw HTML (`<a href="other.md">`, `<img src="a.png">`) now point at the imported pages and uploaded images. Regenerate pages with `wp ppmd rerender --outdated` or by saving them.
 
 = 1.0.6 =
 Images with only a height and Adobe Illustrator SVGs import correctly; images are at most 75% of the text width, as in PurplePlatypus. Regenerate pages with `wp ppmd rerender --outdated` or by saving them.

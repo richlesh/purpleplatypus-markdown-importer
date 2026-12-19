@@ -32,6 +32,9 @@ final class RenderContext {
 	 */
 	public array $links = array();
 
+	/** True when raw HTML is passed through, so its links and images are mapped too. */
+	public bool $allow_html = false;
+
 	public bool $mermaid = false;
 	public bool $code    = false;
 

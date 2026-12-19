@@ -22,7 +22,7 @@ use PPMD\Vendor\League\CommonMark\MarkdownConverter;
 final class Renderer {
 
 	/** Bump when the HTML produced for the same Markdown changes, so stored posts get re-rendered. */
-	public const VERSION = 2;
+	public const VERSION = 3;
 
 	/**
 	 * @param array{allow_html?:bool,resolver?:?callable,footnote_prefix?:string,drop_title?:string} $options
@@ -53,6 +53,7 @@ final class Renderer {
 		$text = $this->fixLinkSpaces( $math->protect( $markdown ) );
 
 		$ctx             = new RenderContext( $options['resolver'] ?? null, $options['link_resolver'] ?? null );
+		$ctx->allow_html = ! empty( $options['allow_html'] );
 		$ctx->drop_title = (string) ( $options['drop_title'] ?? '' );
 		$env             = new Environment(
 			array(
